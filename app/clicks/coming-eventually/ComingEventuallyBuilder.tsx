@@ -25,129 +25,175 @@ type Certificate = { design: Design; recipient: string; sender: string; gift: st
 const W = 1500, H = 1000;
 const font = (size: number, face = "Mimosa") => size + 'px "' + face + '", Georgia, serif';
 
-function drawCertificate(canvas: HTMLCanvasElement, v: Certificate, scale = 1) {
+// All six designs share the printable safe area and tracking placement, but
+// each uses a different stationery composition. Preview and exports use the same renderer.
+let courierPromise: Promise<HTMLImageElement | null> | undefined;
+function loadCourier() {
+  if (!courierPromise) courierPromise = new Promise((resolve) => {
+    const image = new window.Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => {
+      if (!image.src.endsWith("/Click-Profile.webp")) image.src = "/images/click/Click-Profile.webp";
+      else resolve(null);
+    };
+    image.src = "/images/click/click-courier.webp";
+  });
+  return courierPromise;
+}
+function drawCertificate(canvas: HTMLCanvasElement, v: Certificate, scale = 1, courier: HTMLImageElement | null = null) {
   canvas.width = W * scale; canvas.height = H * scale;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Your browser couldn't draw the certificate.");
-  ctx.scale(scale, scale);
-  const { design: d } = v;
-  const ink = v.inkFriendly ? "#282828" : d.ink, paper = v.inkFriendly ? "#ffffff" : d.paper, accent = v.inkFriendly ? "#777777" : d.accent;
-  ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = ink; ctx.lineWidth = 5; ctx.strokeRect(28, 28, W - 56, H - 56);
-  ctx.strokeStyle = accent; ctx.lineWidth = 2;
-  if (d.style === "official") {
-    ctx.strokeRect(44, 44, W - 88, H - 88);
-    ctx.strokeRect(52, 52, W - 104, H - 104);
-  } else if (d.style === "post") {
-    // Alternate short stripes evoke stationery without copying a carrier brand.
-    for (let x = 56; x < W - 65; x += 42) {
-      ctx.fillStyle = x % 84 === 56 ? accent : ink;
-      ctx.fillRect(x, 35, 20, 9); ctx.fillRect(x, H - 44, 20, 9);
-    }
-  } else if (d.style === "botanical") {
-    // Open corners leave the quiet design more breathing room.
-    for (const [x,y,dx,dy] of [[50,50,1,1],[1450,50,-1,1],[50,950,1,-1],[1450,950,-1,-1]]) {
-      ctx.beginPath();ctx.moveTo(x+dx*80,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*80);ctx.stroke();
-    }
-  } else if (d.style !== "ticket") {
-    ctx.strokeRect(44,44,W-88,H-88);
-  }
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  const line = (text: string, y: number, size: number, max = 1240, face = "Mimosa", x = W / 2) => {
-    ctx.font = font(size, face);
-    while (ctx.measureText(text).width > max && size > 12) ctx.font = font(--size, face);
-    ctx.fillStyle = ink; ctx.fillText(text, x, y);
+  ctx.scale(scale,scale);
+  const { design:d } = v;
+  const ink=v.inkFriendly?"#282828":d.ink, paper=v.inkFriendly?"#ffffff":d.paper, accent=v.inkFriendly?"#777777":d.accent;
+  ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
+  ctx.textBaseline="middle";
+  const text=(value:string,x:number,y:number,size:number,max:number,face="Mimosa",align:CanvasTextAlign="center")=>{
+    ctx.font=font(size,face);
+    while(ctx.measureText(value).width>max&&size>12)ctx.font=font(--size,face);
+    ctx.textAlign=align;ctx.fillStyle=ink;ctx.fillText(value,x,y,max);
   };
-  const rule = (y: number, left = 165, right = W - 165) => {
-    ctx.beginPath(); ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+  const stroke=(color=ink,width=3)=>{ctx.strokeStyle=color;ctx.lineWidth=width;};
+  const rule=(x1:number,y1:number,x2:number,y2=y1,color=accent,width=2)=>{
+    stroke(color,width);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
   };
-  const circle = (x: number, y: number, r: number, color: string) => { ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=color; ctx.fill(); };
-  // Original unbranded dispatch illustrations. No carrier colors, marks or uniforms.
-  const parcel = (x: number, y: number, scale = 1) => {
-    ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale); ctx.fillStyle=accent; ctx.strokeStyle=ink; ctx.lineWidth=4;
-    ctx.fillRect(-62,-40,124,80); ctx.strokeRect(-62,-40,124,80); ctx.fillStyle=paper; ctx.fillRect(-10,-40,20,80);
-    ctx.beginPath(); ctx.moveTo(-62,-40); ctx.lineTo(-35,-62); ctx.lineTo(37,-62); ctx.lineTo(62,-40); ctx.stroke();
-    ctx.fillStyle=paper; ctx.fillRect(23,-15,27,20); ctx.strokeRect(23,-15,27,20); ctx.restore();
+  const rect=(x:number,y:number,w:number,h:number,color=ink,width=3)=>{
+    stroke(color,width);ctx.strokeRect(x,y,w,h);
   };
-  if (d.style === "click") {
-    // Click's familiar golden fur, floppy ears, teal collar and cursor charm.
-    // A small, unbranded soft cap and satchel make him a storybook courier.
-    const fur=v.inkFriendly?"#ddd":"#f3c879", ear=v.inkFriendly?"#bbb":"#d9a25c", collar=v.inkFriendly?"#777":"#477e78", dark="#292c29";
-    ctx.save(); ctx.translate(748,157);
-    const oval=(x:number,y:number,rx:number,ry:number,color:string,rotation=0)=>{
-      ctx.beginPath();ctx.ellipse(x,y,rx,ry,rotation,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=dark;ctx.lineWidth=2.5;ctx.stroke();
+  const disk=(x:number,y:number,r:number,color:string)=>{
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  };
+  const ring=(x:number,y:number,r:number,color=ink,width=3)=>{
+    stroke(color,width);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+  };
+  const envelope=(x:number,y:number,k=1)=>{
+    ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+    ctx.fillStyle=paper;ctx.fillRect(-60,-38,120,76);rect(-60,-38,120,76,ink,4);
+    stroke(ink,3);ctx.beginPath();ctx.moveTo(-60,-38);ctx.lineTo(0,9);ctx.lineTo(60,-38);ctx.moveTo(-60,38);ctx.lineTo(-21,-7);ctx.moveTo(60,38);ctx.lineTo(21,-7);ctx.stroke();
+    ctx.restore();
+  };
+  const parcel=(x:number,y:number,k=1)=>{
+    ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+    ctx.fillStyle=v.inkFriendly?paper:accent;ctx.fillRect(-60,-45,120,90);rect(-60,-45,120,90,ink,4);
+    rect(-10,-45,20,90,ink,2);rule(-60,-8,60,-8,ink,2);
+    stroke(ink,3);ctx.beginPath();ctx.moveTo(0,-45);ctx.bezierCurveTo(-65,-95,-65,-36,0,-45);ctx.bezierCurveTo(65,-95,65,-36,0,-45);ctx.stroke();ctx.restore();
+  };
+  const sprig=(x:number,y:number,angle:number,k=1)=>{
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(k,k);
+    stroke(ink,2.5);ctx.beginPath();ctx.moveTo(0,90);ctx.quadraticCurveTo(-15,0,0,-85);ctx.stroke();
+    for(let i=0;i<5;i++){for(const side of [-1,1]){
+      ctx.beginPath();ctx.ellipse(side*17,65-i*29,9,22,side*.7,0,2*Math.PI);
+      if(!v.inkFriendly){ctx.fillStyle=accent;ctx.fill();}stroke(ink,1.5);ctx.stroke();
+    }}ctx.restore();
+  };
+  const to=v.recipient.trim(),from=v.sender.trim(),gift=v.gift.trim(),occasion=v.occasion.trim();
+  const arrival=v.arrival.trim()||"To be confirmed";
+  // Word wrapping retains paragraph breaks, and never permits a long token to overflow.
+  const message=(x:number,top:number,width:number,height:number,align:CanvasTextAlign="center",initial=42)=>{
+    const wrap=(size:number)=>{
+      ctx.font=font(size);const result:string[]=[];
+      for(const paragraph of v.message.split("\n")){
+        let row="";
+        for(const word of paragraph.split(/\s+/).filter(Boolean)){
+          const proposed=row?row+" "+word:word;
+          if(ctx.measureText(proposed).width<=width){row=proposed;continue;}
+          if(row){result.push(row);row="";}
+          for(const ch of word){if(row&&ctx.measureText(row+ch).width>width){result.push(row);row="";}row+=ch;}
+        }
+        result.push(row);
+      }return result;
     };
-    oval(0,43,39,25,fur);oval(-39,-3,19,34,ear,.38);oval(39,-3,19,34,ear,-.38);
-    oval(0,-8,43,39,fur);oval(0,14,22,17,paper);
-    oval(-16,-8,5,7,dark);oval(16,-8,5,7,dark);oval(0,7,8,5,dark);
-    ctx.strokeStyle=dark;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,12);ctx.quadraticCurveTo(0,24,-12,19);ctx.moveTo(0,16);ctx.quadraticCurveTo(8,26,14,18);ctx.stroke();
-    ctx.fillStyle=collar;ctx.strokeStyle=dark;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-31,25);ctx.quadraticCurveTo(0,42,31,25);ctx.lineTo(29,35);ctx.quadraticCurveTo(0,49,-29,35);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle=paper;ctx.beginPath();ctx.moveTo(0,37);ctx.lineTo(2,59);ctx.lineTo(8,52);ctx.lineTo(14,60);ctx.lineTo(18,57);ctx.lineTo(12,49);ctx.lineTo(20,47);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle=v.inkFriendly?"#aaa":"#8d9b7b";ctx.beginPath();ctx.moveTo(-36,-33);ctx.quadraticCurveTo(-26,-62,9,-57);ctx.quadraticCurveTo(40,-52,41,-32);ctx.quadraticCurveTo(0,-27,-36,-33);ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.moveTo(-9,-33);ctx.quadraticCurveTo(40,-34,49,-24);ctx.quadraticCurveTo(23,-18,-9,-33);ctx.fill();ctx.stroke();
-    ctx.strokeStyle=dark;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-27,32);ctx.lineTo(23,61);ctx.stroke();
-    ctx.fillStyle=accent;ctx.strokeStyle=dark;ctx.lineWidth=2;ctx.fillRect(-40,44,27,22);ctx.strokeRect(-40,44,27,22);
-    ctx.restore();parcel(826,199,.48);
-  } else if (d.style === "botanical") {
-    for (const side of [-1,1]) {
-      ctx.save();ctx.translate(750+side*83,164);ctx.rotate(side*.5);ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,40);ctx.lineTo(0,-42);ctx.stroke();
-      for(let i=0;i<4;i++){ctx.fillStyle=accent;ctx.beginPath();ctx.ellipse((i%2?1:-1)*13,25-i*19,17,7,(i%2?1:-1)*.6,0,Math.PI*2);ctx.fill();}ctx.restore();
-    }
-    parcel(750,162,.65);
-  } else if (d.style === "official") {
-    circle(750,160,60,accent);circle(750,160,49,paper);ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.beginPath();ctx.arc(750,160,43,0,Math.PI*2);ctx.stroke();line("IOU",160,40,90,"Georgia");
-  } else {
-    parcel(750,165,.9);
-    if(d.style==="post" || d.style==="label"){
-      ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.beginPath();ctx.arc(1280,155,57,0,Math.PI*2);ctx.stroke();
-      line("IN TRANSIT",155,19,100,"Georgia",1280);
-      for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(1336,135+i*18);ctx.lineTo(1415,135+i*18);ctx.stroke();}
-    }
-    if(d.style==="ticket"){
-      for(const x of [100,1400]){ctx.setLineDash([8,12]);ctx.strokeStyle=ink;ctx.beginPath();ctx.moveTo(x,55);ctx.lineTo(x,945);ctx.stroke();ctx.setLineDash([]);}
-    }
-  }
-  line("NICE LITTLE CLICK LAB  /  SPECIAL DELIVERY",78,24,1100,"Georgia");
-  line(d.title,272,100,1270,"Favorite Child");
-  line(d.subtitle,352,36); rule(397);
-  line("For " + (v.recipient.trim() || "someone special"),450,48);
-  if(v.occasion) line(v.occasion,504,30);
-  if(v.gift) line("Gift: " + v.gift,549,32);
-  // Fit multiline messages into a bounded space, including unbroken words.
-  const wrap = (text: string, size: number) => {
-    ctx.font=font(size); const lines:string[]=[];
-    for(const paragraph of text.split("\n")){
-      let row="";
-      for(const word of paragraph.split(/\s+/)){
-        if(!word)continue;
-        if(row && ctx.measureText(row+" "+word).width>1150){lines.push(row);row="";}
-        for(const ch of word){if(ctx.measureText(row+ch).width>1150){lines.push(row);row="";}row+=ch;}
-        row+=" ";
-      }
-      lines.push(row.trim());
-    }
-    return lines;
+    let size=initial,lines=wrap(size);
+    while(lines.length*size*1.25>height&&size>10)lines=wrap(--size);
+    const lead=size*1.25;
+    lines.forEach((row,i)=>text(row,x,top+(height-lines.length*lead)/2+lead*(i+.5),size,width,"Mimosa",align));
   };
-  let size=40, lines=wrap(v.message,size);
-  while(lines.length*size*1.22>158 && size>16) lines=wrap(v.message,--size);
-  lines.forEach((s,i)=>line(s,574+(158-lines.length*size*1.22)/2+size/2+i*size*1.22,size,1150));
-  rule(743);
-  line("EXPECTED ARRIVAL",780,23,700,"Georgia",v.tracking?620:750);
-  line(v.arrival || "To be confirmed",830,43,v.tracking?920:1200,"Mimosa",v.tracking?620:750);
-  if(v.sender.trim()) line("From " + v.sender.trim(),901,36,v.tracking?920:1200,"Mimosa",v.tracking?620:750);
+  const detail=(x:number,y:number,width:number,align:CanvasTextAlign="center")=>{
+    text(to?"For "+to:"For someone special",x,y,52,width,"Mimosa",align);
+    if(occasion)text(occasion,x,y+58,31,width,"Mimosa",align);
+    if(gift)text("Gift: "+gift,x,y+99,32,width,"Mimosa",align);
+  };
+  const title=(x:number,y:number,width:number,align:CanvasTextAlign="center",size=99)=>{
+    text(d.title,x,y,size,width,"Favorite Child",align);
+    text(d.subtitle,x,y+79,37,width,"Mimosa",align);
+  };
+  const brand=(x:number,y:number,align:CanvasTextAlign="center")=>text("NICE LITTLE CLICK LAB",x,y,22,850,"Georgia",align);
+
+  if(d.style==="post"){
+    rect(28,28,1444,944,ink,4);
+    for(let x=36;x<1450;x+=48){
+      ctx.fillStyle=x%96===36?ink:accent;
+      ctx.fillRect(x,35,25,12);ctx.fillRect(x,953,25,12);
+    }
+    envelope(155,152,.85);
+    ring(1320,150,65);ring(1320,150,55,accent,2);
+    text("DELAYED",1320,150,21,105,"Georgia");
+    rule(1388,126,1442,126,ink);rule(1388,150,1442,150,ink);rule(1388,174,1442,174,ink);
+    brand(750,80);title(750,236,1180);rule(140,355,1360);
+    detail(750,420,1200);message(750,540,1150,180);
+  }else if(d.style==="click"){
+    rect(32,32,1436,936,accent,3);
+    // Use the approved character asset rather than drawing another version of Click.
+    if(courier){
+      ctx.save();if(v.inkFriendly)ctx.filter="grayscale(1)";
+      const k=Math.min(350/courier.naturalWidth,440/courier.naturalHeight);
+      const w=courier.naturalWidth*k,h=courier.naturalHeight*k;
+      ctx.drawImage(courier,100+(350-w)/2,166+(440-h)/2,w,h);ctx.restore();
+    }else envelope(275,370,1.8);
+    brand(930,84);title(930,202,940,"center",88);
+    rule(485,320,1390);detail(930,388,920);
+    message(930,505,900,210,"center",41);
+  }else if(d.style==="official"){
+    rect(30,30,1440,940,ink,5);rect(43,43,1414,914,accent,2);rect(54,54,1392,892,accent,2);
+    for(const [x,y] of [[95,95],[1405,95],[95,905],[1405,905]]){ring(x,y,15,accent,2);disk(x,y,5,ink);}
+    brand(750,90);title(750,235,1210,"center",110);rule(200,355,1300);
+    detail(750,415,1150);message(750,535,1140,185);
+    // Embossed-looking IOU seal sits beside the title, clear of the recipient.
+    ring(1300,124,38,ink,3);ring(1300,124,30,accent,2);text("IOU",1300,125,22,58,"Georgia");
+  }else if(d.style==="ticket"){
+    rect(30,30,1440,940,ink,4);rect(48,48,1404,904,accent,2);
+    ctx.setLineDash([12,10]);rule(310,58,310,720,ink,3);ctx.setLineDash([]);
+    for(let y=95;y<710;y+=56){disk(31,y,11,paper);disk(1469,y,11,paper);}
+    ctx.save();ctx.translate(175,370);ctx.rotate(-Math.PI/2);
+    text("ADMIT ONE",0,-25,49,550,"Favorite Child");text("ONE GIFT",0,32,24,500,"Georgia");ctx.restore();
+    brand(890,85);title(890,230,1040,"center",85);rule(350,345,1410);
+    detail(890,410,1030);message(890,530,1000,190);
+  }else if(d.style==="botanical"){
+    // Deliberately quiet, with leaves only in the upper corners.
+    sprig(130,155,-.42,1.1);sprig(1370,155,.42,1.1);
+    brand(750,78);title(750,220,1150,"center",108);
+    rule(500,340,1000);
+    detail(750,405,1140);message(750,525,1130,190,"center",43);
+    rule(65,68,65,930,accent,2);rule(1435,68,1435,930,accent,2);
+  }else{
+    // Shipping-label composition, without a real carrier name or logo.
+    rect(32,32,1436,936,ink,4);
+    ctx.fillStyle=v.inkFriendly?paper:"#e0e8df";ctx.fillRect(48,48,1404,110);
+    brand(85,103,"left");text("DELIVERY PENDING",1415,103,26,420,"Georgia","right");
+    parcel(1270,260,.88);
+    title(85,250,1080,"left",91);rule(85,365,1415);
+    detail(85,425,1260,"left");message(85,545,1300,175,"left",43);
+  }
+  // A consistent delivery strip makes PDF link and QR positioning identical in all themes.
+  rule(85,738,1415,738,accent,3);
+  const footerX=v.tracking?620:750;
+  text("EXPECTED ARRIVAL",footerX,780,24,v.tracking?950:1250,"Georgia");
+  text(arrival,footerX,830,46,v.tracking?950:1250);
+  if(from)text("From "+from,footerX,900,37,v.tracking?950:1250);
+  if(d.style==="official"||d.style==="ticket")text("No expiration date.",footerX,940,20,800,"Georgia");
   if(v.tracking){
     const matrix=v.qr?trackingQr(v.tracking):null;
     if(matrix){
-      const moduleSize=4,x=1250,y=750;
+      const step=4,x=1250,y=755;
       ctx.fillStyle="#fff";ctx.fillRect(x-16,y-16,196,196);ctx.fillStyle="#111";
-      matrix.forEach((row,r)=>row.forEach((dark,c)=>{if(dark)ctx.fillRect(x+c*moduleSize,y+r*moduleSize,moduleSize,moduleSize);}));
-      line("Scan to track",944,22,205,"Georgia",1332);
-    } else {
-      line("Track gift",859,28,220,"Georgia",1320);
-      line("PDF / email link",891,19,220,"Georgia",1320);
+      matrix.forEach((row,r)=>row.forEach((dark,c)=>{if(dark)ctx.fillRect(x+c*step,y+r*step,step,step);}));
+      text("Scan to track",1332,948,20,205,"Georgia");
+    }else{
+      text("Track gift",1320,850,29,220,"Georgia");
+      text("PDF / email link",1320,889,20,220,"Georgia");
     }
   }
-  if(d.style==="official" || d.style==="ticket") line("No expiration date.",934,20,800,"Georgia");
 }
 
 function Field({label,children}: {label:string;children:ReactNode}) {
@@ -178,15 +224,15 @@ export function ComingEventuallyBuilder() {
   const mailto="mailto:"+encodeURIComponent(email.trim())+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(finalBody);
   useEffect(()=>{
     let active=true;
-    const render=()=>{if(active&&canvas.current)drawCertificate(canvas.current,{design:designs[design],recipient,sender,gift:surprise?"":gift,occasion,arrival,message,tracking:shared,qr,inkFriendly});};
-    render(); void Promise.allSettled([document.fonts.load(font(40)),document.fonts.load(font(100,"Favorite Child"))]).then(render);
+    const render=(courier:HTMLImageElement|null=null)=>{if(active&&canvas.current)drawCertificate(canvas.current,{design:designs[design],recipient,sender,gift:surprise?"":gift,occasion,arrival,message,tracking:shared,qr,inkFriendly},1,courier);};
+    render(); void Promise.all([Promise.allSettled([document.fonts.load(font(40)),document.fonts.load(font(100,"Favorite Child"))]),designs[design].style==="click"?loadCourier():Promise.resolve(null)]).then(([,courier])=>render(courier));
     return()=>{active=false;};
   },[design,recipient,sender,gift,surprise,occasion,arrival,message,shared,qr,inkFriendly]);
   async function exportFile(kind:"png"|"pdf"){
     setBusy(true);setStatus("");
     try{
       await Promise.allSettled([document.fonts.load(font(40)),document.fonts.load(font(100,"Favorite Child"))]);
-      const output=document.createElement("canvas");drawCertificate(output,kind==="png" && (!qr || !trackingQr(shared)) ? {...value,tracking:""} : value,2);
+      const output=document.createElement("canvas");drawCertificate(output,kind==="png" && (!qr || !trackingQr(shared)) ? {...value,tracking:""} : value,2,value.design.style==="click"?await loadCourier():null);
       const image=await png(output);
       if(kind==="png"){save(image,"coming-eventually.png");setStatus("Image downloaded.");return;}
       const {PDFDocument,PDFName,PDFString}=await import("pdf-lib");
