@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   title: "Coming Eventually | Free Late Gift Certificate Maker",
   description,
   alternates: { canonical: path },
-  openGraph: { title: "Coming Eventually", description, url: path, images: [siteConfig.socialImage] },
+  twitter: { card: "summary_large_image", title: "Coming Eventually", description, images: ["/images/social/coming-eventually.png"] },
+  openGraph: { title: "Coming Eventually", description, url: path, images: [{ url: "/images/social/coming-eventually.png", width: 1200, height: 630, alt: "Coming Eventually, a free gift certificate maker featuring courier Click" }] },
 };
 const structuredData = {
   "@context": "https://schema.org",
