@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import styles from "./fresh-from-lab-banner.module.css";
 
-const DISMISS_KEY = "nlcl-fresh-from-lab-click-008";
+const DISMISS_KEY = "nlcl-fresh-from-lab-click-009";
 const DISMISS_EVENT = "nlcl:fresh-from-lab-change";
 const VISIBLE_PATHS = new Set(["/", "/clicks"]);
 let dismissedForPageView = false;
@@ -64,15 +64,15 @@ export function FreshFromLabBanner() {
 
         <div className={styles.copy}>
           <strong>Fresh from the Lab:</strong>{" "}
-          <span>Take Your Seat is live.</span>
+          <span>Coming Eventually is live.</span>
         </div>
 
         <div className={styles.links}>
           <Link
             className={styles.primaryLink}
-            href="/clicks/take-your-seat"
+            href="/clicks/coming-eventually"
           >
-            Make a seating chart
+            Make a late gift certificate
           </Link>
           <Link className={styles.secondaryLink} href="/clicks/gift-budget-splitter">
             Split a gift budget

@@ -127,4 +127,18 @@ export const clicks: Click[] = [
     badge: "NEW",
     updatedAt: "2026-10-23",
   },
+  {
+    slug: "coming-eventually",
+    number: 9,
+    name: "Coming Eventually",
+    actionLabel: "Make a gift certificate",
+    shortDescription: "Make a printable gift IOU for a present that will arrive late. Include a message or tracking link.",
+    status: "live",
+    priceLabel: "Free",
+    purchaseMode: "free",
+    deliveryMode: "download",
+    featured: true,
+    badge: "NEW",
+    updatedAt: "2026-12-11",
+  },
 ];

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
       "Tiny Web Tools, Games, and Personalized Gifts | Nice Little Click Lab",
   },
   description:
-    "Make a custom seating chart, try free browser tools and games, or create a personalized puzzle gift.",
+    "Make a free late gift certificate, arrange a seating chart, try free browser tools and games, or create a personalized puzzle gift.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Tiny Web Tools, Games, and Personalized Gifts",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 const shelfChoices = [
   { slug: "meeting-cost-ticker", kind: "Useful", motif: "$00.00" },
   { slug: "please-advise", kind: "Playful", motif: "RE: ALL" },
-  { slug: "should-have-been-an-email", kind: "Quick verdict", motif: "YES / NO" },
+  { slug: "take-your-seat", kind: "Useful", motif: "TAKE A SEAT" },
 ] as const;
 
 const shelfClicks = shelfChoices.flatMap((choice) => {
@@ -59,10 +59,10 @@ export default function HomePage() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
-              href="/clicks/take-your-seat"
+              href="/clicks/coming-eventually"
               className="lab-button lab-button-primary"
             >
-              Make a seating chart
+              Make a late gift certificate
             </Link>
             <Link href="/clicks" className="lab-button lab-button-secondary">
               Browse all tools
@@ -83,32 +83,31 @@ export default function HomePage() {
                   CLICK NO.
                 </p>
                 <p className="mt-1 text-5xl font-black text-[var(--accent-strong)]">
-                  008
+                  009
                 </p>
               </div>
               <div>
                 <h2 className="text-3xl font-black tracking-[-0.04em] sm:text-4xl">
-                  Take Your Seat
+                  Coming Eventually
                 </h2>
                 <p className="mt-3 text-lg leading-7 text-[var(--muted)]">
-                  Wedding tables or classroom desks. Make room for everyone, then put their name on it.
+                  Still waiting for someone&apos;s present to arrive? Give them something to open in the meantime.
                 </p>
               </div>
             </div>
-            <ProductPreview slug="take-your-seat" />
+            <ProductPreview slug="coming-eventually" />
             <div className="grid gap-5 border-t border-[var(--border)] pt-5 sm:grid-cols-[1fr_auto] sm:items-end">
               <div>
                 <p className="lab-label">FREE · NO SIGN-UP</p>
                 <p className="mt-3 max-w-md font-mono text-sm leading-6">
-                  Arrange your room, add your people, and give everyone a seat.
-                  Save your project or print the finished chart.
+                  Make a gift IOU with your own message. Print it at home or send it by email.
                 </p>
               </div>
               <Link
-                href="/clicks/take-your-seat"
+                href="/clicks/coming-eventually"
                 className="lab-button lab-button-primary"
               >
-                Take your seat
+                Make a gift IOU
               </Link>
             </div>
           </article>
