@@ -45,7 +45,7 @@ function clickStructuredItem(click: (typeof clicks)[number]) {
           ? "GameApplication"
           : click.slug === "halloween-candy-calculator" ||
               click.slug === "gift-budget-splitter" ||
-              click.slug === "take-your-seat"
+              click.slug === "take-your-seat" || click.slug === "coming-eventually"
             ? "LifestyleApplication"
             : "BusinessApplication",
       operatingSystem: "Web",
