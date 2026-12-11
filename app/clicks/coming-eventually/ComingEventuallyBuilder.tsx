@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { carrierNames, safeTrackingUrl, suggestCarriers, trackingLink, trackingQr, type Carrier } from "@/lib/coming-eventually/tracking";
 
 const designs = [
@@ -51,13 +52,24 @@ function drawCertificate(canvas: HTMLCanvasElement, v: Certificate) {
     ctx.fillStyle=paper; ctx.fillRect(23,-15,27,20); ctx.strokeRect(23,-15,27,20); ctx.restore();
   };
   if (d.style === "click") {
-    // Small golden retriever courier sketch, soft cap and satchel.
-    const fur = v.inkFriendly ? "#ddd" : "#d5a35d";
-    circle(750, 163, 49, fur); circle(708,155,22,accent); circle(792,155,22,accent);
-    circle(750,137,46,fur); circle(735,139,4,ink); circle(765,139,4,ink); circle(750,157,13,paper); circle(750,151,6,ink);
-    ctx.fillStyle=ink; ctx.beginPath(); ctx.ellipse(750,104,43,15,0,0,Math.PI*2); ctx.fill(); ctx.fillRect(731,111,54,5);
-    ctx.strokeStyle=ink; ctx.lineWidth=8; ctx.beginPath(); ctx.moveTo(724,171);ctx.lineTo(770,212);ctx.stroke();
-    parcel(824,192,.48);
+    // Click's familiar golden fur, floppy ears, teal collar and cursor charm.
+    // A small, unbranded soft cap and satchel make him a storybook courier.
+    const fur=v.inkFriendly?"#ddd":"#f3c879", ear=v.inkFriendly?"#bbb":"#d9a25c", collar=v.inkFriendly?"#777":"#477e78", dark="#292c29";
+    ctx.save(); ctx.translate(748,157);
+    const oval=(x:number,y:number,rx:number,ry:number,color:string,rotation=0)=>{
+      ctx.beginPath();ctx.ellipse(x,y,rx,ry,rotation,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=dark;ctx.lineWidth=2.5;ctx.stroke();
+    };
+    oval(0,43,39,25,fur);oval(-39,-3,19,34,ear,.38);oval(39,-3,19,34,ear,-.38);
+    oval(0,-8,43,39,fur);oval(0,14,22,17,paper);
+    oval(-16,-8,5,7,dark);oval(16,-8,5,7,dark);oval(0,7,8,5,dark);
+    ctx.strokeStyle=dark;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,12);ctx.quadraticCurveTo(0,24,-12,19);ctx.moveTo(0,16);ctx.quadraticCurveTo(8,26,14,18);ctx.stroke();
+    ctx.fillStyle=collar;ctx.strokeStyle=dark;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-31,25);ctx.quadraticCurveTo(0,42,31,25);ctx.lineTo(29,35);ctx.quadraticCurveTo(0,49,-29,35);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=paper;ctx.beginPath();ctx.moveTo(0,37);ctx.lineTo(2,59);ctx.lineTo(8,52);ctx.lineTo(14,60);ctx.lineTo(18,57);ctx.lineTo(12,49);ctx.lineTo(20,47);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=v.inkFriendly?"#aaa":"#8d9b7b";ctx.beginPath();ctx.moveTo(-36,-33);ctx.quadraticCurveTo(-26,-62,9,-57);ctx.quadraticCurveTo(40,-52,41,-32);ctx.quadraticCurveTo(0,-27,-36,-33);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-9,-33);ctx.quadraticCurveTo(40,-34,49,-24);ctx.quadraticCurveTo(23,-18,-9,-33);ctx.fill();ctx.stroke();
+    ctx.strokeStyle=dark;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-27,32);ctx.lineTo(23,61);ctx.stroke();
+    ctx.fillStyle=accent;ctx.strokeStyle=dark;ctx.lineWidth=2;ctx.fillRect(-40,44,27,22);ctx.strokeRect(-40,44,27,22);
+    ctx.restore();parcel(826,199,.48);
   } else if (d.style === "botanical") {
     for (const side of [-1,1]) {
       ctx.save();ctx.translate(750+side*83,164);ctx.rotate(side*.5);ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,40);ctx.lineTo(0,-42);ctx.stroke();
@@ -176,11 +188,17 @@ export function ComingEventuallyBuilder() {
   async function copyEmail(){try{await navigator.clipboard.writeText("Subject: "+subject+"\n\n"+finalBody);setStatus("Email copied.");}catch{setStatus("Couldn't copy automatically. Select and copy the email preview below.");}}
   return <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
     <Link href="/clicks" className="text-sm font-bold text-[var(--accent-strong)] hover:underline">← All the Clicks</Link>
-    <header className="mb-8 mt-5 max-w-3xl">
+    <header className="mb-8 mt-5 flex flex-wrap items-center justify-between gap-5">
+      <div className="max-w-3xl">
       <p className="click-number">CLICK NO. 009 · FREE</p>
       <h1 className="font-display mt-3 text-5xl leading-tight sm:text-7xl">Coming Eventually</h1>
       <p className="font-handwritten mt-2 text-2xl text-[var(--accent-strong)]">The gift is late. The thought was on time.</p>
       <p className="mt-3 leading-7 text-[var(--muted)]">Make a free printable gift-delay certificate, add optional tracking, or prepare a little email. No account needed.</p>
+      </div>
+      <div className="flex items-center gap-2 rounded-2xl border border-[#ded4c5] bg-[#fffaf2] px-3 py-2">
+        <Image src="/images/click/Click-Profile.webp" alt="Click, the Lab’s golden retriever mascot" width={85} height={80} className="h-20 w-auto object-contain"/>
+        <div><p className="lab-label">Dispatch desk</p><p className="font-handwritten text-xl text-[#39584e]">Click is on the case.</p></div>
+      </div>
     </header>
     <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="lab-card grid min-w-0 gap-5 p-4 sm:p-6">
