@@ -196,6 +196,20 @@ function drawCertificate(canvas: HTMLCanvasElement, v: Certificate, scale = 1, c
   }
 }
 
+function CertificateSwatch({design}: {design: Design}) {
+  const ref=useRef<HTMLCanvasElement>(null);
+  useEffect(()=>{
+    let active=true;
+    const render=(courier:HTMLImageElement|null=null)=>{
+      if(active&&ref.current)drawCertificate(ref.current,{design,recipient:"Jamie",sender:"Alex",gift:"",occasion:"",arrival:"Soon",message:"Your gift will be a bit late. I hope you love it!",tracking:"",qr:false,inkFriendly:false},.24,courier);
+    };
+    render();
+    void Promise.all([Promise.allSettled([document.fonts.load(font(40)),document.fonts.load(font(100,"Favorite Child"))]),design.style==="click"?loadCourier():Promise.resolve(null)]).then(([,courier])=>render(courier));
+    return()=>{active=false;};
+  },[design]);
+  return <canvas ref={ref} width={360} height={240} aria-hidden="true" className="mb-2 block aspect-[3/2] w-full rounded-sm border border-current"/>;
+}
+
 function Field({label,children}: {label:string;children:ReactNode}) {
   return <label className="grid min-w-0 gap-1.5 text-sm font-semibold">{label}{children}</label>;
 }
@@ -212,6 +226,7 @@ export function ComingEventuallyBuilder() {
   const [mode,setMode]=useState("none"),[number,setNumber]=useState(""),[carrier,setCarrier]=useState<Carrier|"">(""),[url,setUrl]=useState(""),[include,setInclude]=useState(false),[qr,setQr]=useState(true);
   const [email,setEmail]=useState(""),[emailDraft,setEmailDraft]=useState<string|null>(null),[emailSubject,setEmailSubject]=useState<string|null>(null),[status,setStatus]=useState(""),[busy,setBusy]=useState(false);
   const canvas=useRef<HTMLCanvasElement>(null);
+  const [courierSrc,setCourierSrc]=useState("/images/click/click-courier.webp");
   const suggestions=suggestCarriers(number), selected=carrier || (suggestions.length===1?suggestions[0]:"");
   const link=mode==="number"&&selected?trackingLink(selected,number):mode==="url"?safeTrackingUrl(url):"";
   const shared=include?link:"";
@@ -260,7 +275,7 @@ export function ComingEventuallyBuilder() {
       <p className="mt-3 leading-7 text-[var(--muted)]">Gift arriving after the big day? Make something to put in their card while they wait. Print it, send it by email or include a tracking link. Everything is free.</p><a href="#certificate-preview" className="lab-button lab-button-secondary mt-3 lg:hidden">See certificate preview ↓</a>
       </div>
       <div className="flex items-center gap-2 border-t border-[#ded4c5] pt-2">
-        <Image src="/images/click/Click-Profile.webp" alt="Click, the Lab’s golden retriever mascot" width={85} height={80} className="h-20 w-auto object-contain"/>
+        <Image src={courierSrc} unoptimized onError={()=>setCourierSrc("/images/click/Click-Profile.webp")} alt="Click, the Lab’s golden retriever mascot" width={136} height={136} className="h-28 w-28 object-contain"/>
         <div><p className="lab-label">Dispatch desk</p><p className="font-handwritten text-xl text-[#39584e]">Still waiting by the door.</p></div>
       </div>
     </header>
@@ -297,7 +312,7 @@ export function ComingEventuallyBuilder() {
         </details>
         <h2 className="font-display text-3xl">3. Choose a design</h2>
         <div className="grid grid-cols-2 gap-3" role="group" aria-label="Certificate design">
-          {designs.map((d,i)=><button type="button" key={d.name} aria-pressed={design===i} onClick={()=>setDesign(i)} className={"min-h-24 rounded-lg border-2 p-3 text-left text-sm font-bold "+(design===i?"border-[#315f5b] ring-2 ring-[#315f5b] ring-offset-2":"border-[#ded4c5]")} style={{background:d.paper,color:d.ink}}><span aria-hidden="true" className="mb-2 block h-7 w-11 border bg-white/50 p-1" style={{borderColor:d.ink,borderStyle:d.style==="ticket"?"dashed":"solid"}}><span className="mx-auto block h-1 w-5" style={{background:d.accent}}/><span className="mx-auto mt-1 block h-px w-7" style={{background:d.ink}}/><span className="mx-auto mt-1 block h-px w-4" style={{background:d.ink}}/></span>{d.name}<span className="mt-1 block text-xs font-normal">{design===i?"Selected ✓":" "}</span></button>)}
+          {designs.map((d,i)=><button type="button" key={d.name} aria-pressed={design===i} onClick={()=>setDesign(i)} className={"min-h-24 rounded-lg border-2 p-3 text-left text-sm font-bold "+(design===i?"border-[#315f5b] ring-2 ring-[#315f5b] ring-offset-2":"border-[#ded4c5]")} style={{background:d.paper,color:d.ink}}><CertificateSwatch design={d}/>{d.name}<span className="mt-1 block text-xs font-normal">{design===i?"Selected ✓":" "}</span></button>)}
         </div>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5" checked={inkFriendly} onChange={e=>setInkFriendly(e.target.checked)}/> Ink-friendly version</label><a href="#certificate-preview" className="lab-button lab-button-primary lg:hidden">Preview &amp; download ↓</a>
       </div>
