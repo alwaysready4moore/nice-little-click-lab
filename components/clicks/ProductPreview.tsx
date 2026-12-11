@@ -14,7 +14,7 @@ const room = createProject("wedding");
 export function ProductPreview({ slug }: { slug: string }) {
   if (slug === "coming-eventually") return (
     <figure className={styles.preview}>
-      <figcaption className={styles.caption}><span>Special delivery, eventually.</span><span className={styles.sample}>Sample certificate</span></figcaption>
+      <figcaption className={styles.caption}><span>For a gift arriving late</span><span className={styles.sample}>Sample certificate</span></figcaption>
       <svg viewBox="0 0 600 350" role="img" aria-label="Sample cream and dusty red gift-delay certificate with a little parcel" className="mx-auto w-full max-w-[34rem]">
         <rect x="4" y="4" width="592" height="342" rx="4" fill="#fff6e5" stroke="#853d33" strokeWidth="3"/>
         <rect x="13" y="13" width="574" height="324" rx="2" fill="none" stroke="#d9ad80"/>
@@ -27,12 +27,12 @@ export function ProductPreview({ slug }: { slug: string }) {
         </g>
         <g transform="translate(522 70) rotate(12)" fill="none" stroke="#853d33" opacity=".75"><circle r="25"/><circle r="21" strokeDasharray="2 2"/><path d="M26 -8 H49 M26 0 H49 M26 8 H49"/><text y="3" textAnchor="middle" fontSize="7" fill="#853d33" stroke="none">DELAYED</text></g>
         <text x="300" y="153" fontSize="41" textAnchor="middle" fill="#853d33" fontFamily="Favorite Child, Georgia">Coming Eventually</text>
-        <text x="300" y="178" fontSize="15" textAnchor="middle" fill="#853d33" fontFamily="Mimosa, Georgia">Certificate of an outstanding gift</text>
+        <text x="300" y="178" fontSize="15" textAnchor="middle" fill="#853d33" fontFamily="Mimosa, Georgia">Your gift is coming</text>
         <path d="M58 194 H542 M58 272 H542" stroke="#d9ad80"/>
         <text x="300" y="223" textAnchor="middle" fontSize="19" fill="#853d33" fontFamily="Mimosa, Georgia">For someone special</text>
-        <text x="300" y="249" textAnchor="middle" fontSize="16" fill="#853d33" fontFamily="Mimosa, Georgia">The gift is late. The thought was on time.</text>
+        <text x="300" y="249" textAnchor="middle" fontSize="16" fill="#853d33" fontFamily="Mimosa, Georgia">Your present will follow.</text>
         <text x="300" y="290" textAnchor="middle" fontSize="10" fill="#853d33" fontFamily="Georgia">EXPECTED ARRIVAL</text>
-        <text x="300" y="315" textAnchor="middle" fontSize="23" fill="#853d33" fontFamily="Mimosa, Georgia">Soon, hopefully.</text>
+        <text x="300" y="315" textAnchor="middle" fontSize="23" fill="#853d33" fontFamily="Mimosa, Georgia">To be confirmed</text>
       </svg>
     </figure>
   );
