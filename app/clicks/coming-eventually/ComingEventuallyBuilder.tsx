@@ -25,15 +25,33 @@ type Certificate = { design: Design; recipient: string; sender: string; gift: st
 const W = 1500, H = 1000;
 const font = (size: number, face = "Mimosa") => size + 'px "' + face + '", Georgia, serif';
 
-function drawCertificate(canvas: HTMLCanvasElement, v: Certificate) {
-  canvas.width = W; canvas.height = H;
+function drawCertificate(canvas: HTMLCanvasElement, v: Certificate, scale = 1) {
+  canvas.width = W * scale; canvas.height = H * scale;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Your browser couldn't draw the certificate.");
+  ctx.scale(scale, scale);
   const { design: d } = v;
   const ink = v.inkFriendly ? "#282828" : d.ink, paper = v.inkFriendly ? "#ffffff" : d.paper, accent = v.inkFriendly ? "#777777" : d.accent;
   ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = ink; ctx.lineWidth = 5; ctx.strokeRect(28, 28, W - 56, H - 56);
-  ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.strokeRect(44, 44, W - 88, H - 88);
+  ctx.strokeStyle = accent; ctx.lineWidth = 2;
+  if (d.style === "official") {
+    ctx.strokeRect(44, 44, W - 88, H - 88);
+    ctx.strokeRect(52, 52, W - 104, H - 104);
+  } else if (d.style === "post") {
+    // Alternate short stripes evoke stationery without copying a carrier brand.
+    for (let x = 56; x < W - 65; x += 42) {
+      ctx.fillStyle = x % 84 === 56 ? accent : ink;
+      ctx.fillRect(x, 35, 20, 9); ctx.fillRect(x, H - 44, 20, 9);
+    }
+  } else if (d.style === "botanical") {
+    // Open corners leave the quiet design more breathing room.
+    for (const [x,y,dx,dy] of [[50,50,1,1],[1450,50,-1,1],[50,950,1,-1],[1450,950,-1,-1]]) {
+      ctx.beginPath();ctx.moveTo(x+dx*80,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*80);ctx.stroke();
+    }
+  } else if (d.style !== "ticket") {
+    ctx.strokeRect(44,44,W-88,H-88);
+  }
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   const line = (text: string, y: number, size: number, max = 1240, face = "Mimosa", x = W / 2) => {
     ctx.font = font(size, face);
@@ -93,7 +111,7 @@ function drawCertificate(canvas: HTMLCanvasElement, v: Certificate) {
   line(d.title,272,100,1270,"Favorite Child");
   line(d.subtitle,352,36); rule(397);
   line("For " + (v.recipient.trim() || "someone special"),450,48);
-  line(v.occasion ? "Occasion: " + v.occasion : "A little gift for you",504,30);
+  if(v.occasion) line(v.occasion,504,30);
   if(v.gift) line("Gift: " + v.gift,549,32);
   // Fit multiline messages into a bounded space, including unbroken words.
   const wrap = (text: string, size: number) => {
@@ -129,7 +147,7 @@ function drawCertificate(canvas: HTMLCanvasElement, v: Certificate) {
       line("PDF / email link",891,19,220,"Georgia",1320);
     }
   }
-  line("No expiration date.",960,20,1200,"Georgia");
+  if(d.style==="official" || d.style==="ticket") line("No expiration date.",934,20,800,"Georgia");
 }
 
 function Field({label,children}: {label:string;children:ReactNode}) {
@@ -168,7 +186,7 @@ export function ComingEventuallyBuilder() {
     setBusy(true);setStatus("");
     try{
       await Promise.allSettled([document.fonts.load(font(40)),document.fonts.load(font(100,"Favorite Child"))]);
-      const output=document.createElement("canvas");drawCertificate(output,value);
+      const output=document.createElement("canvas");drawCertificate(output,kind==="png" && (!qr || !trackingQr(shared)) ? {...value,tracking:""} : value,2);
       const image=await png(output);
       if(kind==="png"){save(image,"coming-eventually.png");setStatus("Image downloaded.");return;}
       const {PDFDocument,PDFName,PDFString}=await import("pdf-lib");
@@ -191,11 +209,11 @@ export function ComingEventuallyBuilder() {
     <header className="mb-8 mt-5 flex flex-wrap items-center justify-between gap-5">
       <div className="max-w-3xl">
       <p className="click-number">CLICK NO. 009 · FREE</p>
-      <h1 className="font-display mt-3 text-5xl leading-tight sm:text-7xl">Coming Eventually</h1>
+      <h1 className="font-display mt-3 text-[clamp(2.6rem,8vw,4.5rem)] leading-tight">Coming Eventually</h1>
       <p className="font-handwritten mt-2 text-2xl text-[var(--accent-strong)]">When your gift is running late.</p>
-      <p className="mt-3 leading-7 text-[var(--muted)]">Gift arriving after the big day? Make something to put in their card while they wait. Print it, send it by email or include a tracking link. Everything is free.</p>
+      <p className="mt-3 leading-7 text-[var(--muted)]">Gift arriving after the big day? Make something to put in their card while they wait. Print it, send it by email or include a tracking link. Everything is free.</p><a href="#certificate-preview" className="lab-button lab-button-secondary mt-3 lg:hidden">See certificate preview ↓</a>
       </div>
-      <div className="flex items-center gap-2 rounded-2xl border border-[#ded4c5] bg-[#fffaf2] px-3 py-2">
+      <div className="flex items-center gap-2 border-t border-[#ded4c5] pt-2">
         <Image src="/images/click/Click-Profile.webp" alt="Click, the Lab’s golden retriever mascot" width={85} height={80} className="h-20 w-auto object-contain"/>
         <div><p className="lab-label">Dispatch desk</p><p className="font-handwritten text-xl text-[#39584e]">Still waiting by the door.</p></div>
       </div>
@@ -232,16 +250,17 @@ export function ComingEventuallyBuilder() {
           </div>
         </details>
         <h2 className="font-display text-3xl">3. Choose a design</h2>
-        <div className="grid grid-cols-2 gap-2" aria-label="Certificate design">
-          {designs.map((d,i)=><button type="button" key={d.name} aria-pressed={design===i} onClick={()=>setDesign(i)} className={"min-h-20 rounded-xl border-2 p-3 text-left text-sm font-bold "+(design===i?"border-[#315f5b] ring-2 ring-[#315f5b] ring-offset-2":"border-[#ded4c5]")} style={{background:d.paper,color:d.ink}}>{d.name}<span className="mt-1 block text-xs font-normal">{design===i?"Selected":"Preview design"}</span></button>)}
+        <div className="grid grid-cols-2 gap-3" role="group" aria-label="Certificate design">
+          {designs.map((d,i)=><button type="button" key={d.name} aria-pressed={design===i} onClick={()=>setDesign(i)} className={"min-h-24 rounded-lg border-2 p-3 text-left text-sm font-bold "+(design===i?"border-[#315f5b] ring-2 ring-[#315f5b] ring-offset-2":"border-[#ded4c5]")} style={{background:d.paper,color:d.ink}}><span aria-hidden="true" className="mb-2 block h-7 w-11 border bg-white/50 p-1" style={{borderColor:d.ink,borderStyle:d.style==="ticket"?"dashed":"solid"}}><span className="mx-auto block h-1 w-5" style={{background:d.accent}}/><span className="mx-auto mt-1 block h-px w-7" style={{background:d.ink}}/><span className="mx-auto mt-1 block h-px w-4" style={{background:d.ink}}/></span>{d.name}<span className="mt-1 block text-xs font-normal">{design===i?"Selected ✓":" "}</span></button>)}
         </div>
-        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5" checked={inkFriendly} onChange={e=>setInkFriendly(e.target.checked)}/> Ink-friendly version</label>
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5" checked={inkFriendly} onChange={e=>setInkFriendly(e.target.checked)}/> Ink-friendly version</label><a href="#certificate-preview" className="lab-button lab-button-primary lg:hidden">Preview &amp; download ↓</a>
       </div>
-      <div className="lab-card grid min-w-0 gap-4 p-4 sm:p-6 lg:sticky lg:top-4">
+      <div id="certificate-preview" className="lab-card grid min-w-0 scroll-mt-6 gap-4 p-4 sm:p-6 lg:sticky lg:top-4">
         <h2 className="font-display text-3xl">4. Preview & download</h2>
         <figure className="min-w-0"><figcaption className="mb-2 text-sm font-bold text-[var(--muted)]">Live certificate preview</figcaption><canvas ref={canvas} width={W} height={H} className="h-auto w-full rounded-sm border border-[#c9b38e]" role="img" aria-label={designs[design].title+" certificate for "+(recipient||"someone special")+". "+message+" Expected arrival: "+(arrival||"To be confirmed")}/></figure>
         <Field label="PDF paper size"><select className="lab-input" value={paper} onChange={e=>setPaper(e.target.value)}><option value="letter">US Letter (landscape)</option><option value="a4">A4 (landscape)</option></select></Field>
         <div className="grid gap-2 sm:grid-cols-2"><button className="lab-button lab-button-primary" disabled={busy} onClick={()=>void exportFile("pdf")}>Download PDF</button><button className="lab-button lab-button-secondary" disabled={busy} onClick={()=>void exportFile("png")}>Download image</button></div>
+        {shared&&(!qr||!trackingQr(shared))&&<p className="text-sm text-[var(--muted)]">The tracking link will be in the PDF and email, but not in the PNG without a QR code.</p>}
         <details className="lab-panel p-4"><summary className="cursor-pointer font-bold leading-8">Send by email</summary>
           <div className="mt-3 grid gap-3">
             <Field label="Recipient email (optional)"><input type="email" className="lab-input" value={email} maxLength={254} onChange={e=>setEmail(e.target.value)}/></Field>
