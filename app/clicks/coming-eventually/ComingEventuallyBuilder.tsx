@@ -16,7 +16,7 @@ const designs = [
 const tones = {
   funny: "I was hoping you'd be unwrapping your present today. Instead, you get this very handsome piece of paper. Your actual gift will follow.",
   heartfelt: "I wish I could give you your gift today. I picked it out especially for you, and I'm so excited for you to open it. Sorry it's taking a little longer.",
-  casual: "A gift for you to you! It won't quite make it in time, but I wanted you to know it's coming.",
+  casual: "I got you something! It's going to be a bit late. I'll let you know as soon as it's here.",
   formal: "I'm sorry your gift won't arrive in time. I hope you have a wonderful day, and I look forward to giving it to you soon.",
 };
 type Tone = keyof typeof tones;
@@ -94,7 +94,7 @@ function drawCertificate(canvas: HTMLCanvasElement, v: Certificate) {
   line(d.subtitle,352,36); rule(397);
   line("For " + (v.recipient.trim() || "someone special"),450,48);
   line(v.occasion ? "Occasion: " + v.occasion : "A little gift for you",504,30);
-  if(v.gift) line("On its way: " + v.gift,549,32);
+  if(v.gift) line("Gift: " + v.gift,549,32);
   // Fit multiline messages into a bounded space, including unbroken words.
   const wrap = (text: string, size: number) => {
     ctx.font=font(size); const lines:string[]=[];
@@ -154,7 +154,7 @@ export function ComingEventuallyBuilder() {
   const message=custom??tones[tone];
   const value:Certificate={design:designs[design],recipient,sender,gift:surprise?"":gift,occasion,arrival,message,tracking:shared,qr,inkFriendly};
   const subject=emailSubject??(tone==="funny"?"About your present...":tone==="heartfelt"?"A gift for you":"Your gift is running late");
-  const body=emailDraft??[recipient.trim()?(tone==="formal"?"Dear ":"Hi ")+recipient.trim()+",":"Hi!",message,!surprise&&gift?"On its way: "+gift:"",arrival?"Expected arrival: "+arrival:"",sender.trim()?(tone==="formal"?"Best wishes,\n":tone==="heartfelt"?"Love,\n":"")+sender.trim():""].filter(Boolean).join("\n\n");
+  const body=emailDraft??[recipient.trim()?(tone==="formal"?"Dear ":"Hi ")+recipient.trim()+",":"Hi!",message,!surprise&&gift?"Gift: "+gift:"",arrival?"Expected arrival: "+arrival:"",sender.trim()?(tone==="formal"?"Best wishes,\n":tone==="heartfelt"?"Love,\n":"")+sender.trim():""].filter(Boolean).join("\n\n");
   const finalBody=body+(shared?"\n\nTrack your gift: "+shared:"");
   const validEmail=!email||/^[^\s@,;?&#]+@[^\s@,;?&#]+\.[^\s@,;?&#]+$/.test(email.trim());
   const mailto="mailto:"+encodeURIComponent(email.trim())+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(finalBody);
@@ -192,7 +192,7 @@ export function ComingEventuallyBuilder() {
       <div className="max-w-3xl">
       <p className="click-number">CLICK NO. 009 · FREE</p>
       <h1 className="font-display mt-3 text-5xl leading-tight sm:text-7xl">Coming Eventually</h1>
-      <p className="font-handwritten mt-2 text-2xl text-[var(--accent-strong)]">The gift is late. The thought was on time.</p>
+      <p className="font-handwritten mt-2 text-2xl text-[var(--accent-strong)]">When your gift is running late.</p>
       <p className="mt-3 leading-7 text-[var(--muted)]">Gift arriving after the big day? Make something to put in their card while they wait. Print it, send it by email or include a tracking link. Everything is free.</p>
       </div>
       <div className="flex items-center gap-2 rounded-2xl border border-[#ded4c5] bg-[#fffaf2] px-3 py-2">
@@ -233,7 +233,7 @@ export function ComingEventuallyBuilder() {
         </details>
         <h2 className="font-display text-3xl">3. Choose a design</h2>
         <div className="grid grid-cols-2 gap-2" aria-label="Certificate design">
-          {designs.map((d,i)=><button type="button" key={d.name} aria-pressed={design===i} onClick={()=>setDesign(i)} className={"min-h-20 rounded-xl border-2 p-3 text-left text-sm font-bold "+(design===i?"border-[#315f5b] ring-2 ring-[#315f5b] ring-offset-2":"border-[#ded4c5]")} style={{background:d.paper,color:d.ink}}>{d.name}<span className="mt-1 block text-xs font-normal">{design===i?"Selected":"Choose design"}</span></button>)}
+          {designs.map((d,i)=><button type="button" key={d.name} aria-pressed={design===i} onClick={()=>setDesign(i)} className={"min-h-20 rounded-xl border-2 p-3 text-left text-sm font-bold "+(design===i?"border-[#315f5b] ring-2 ring-[#315f5b] ring-offset-2":"border-[#ded4c5]")} style={{background:d.paper,color:d.ink}}>{d.name}<span className="mt-1 block text-xs font-normal">{design===i?"Selected":"Preview design"}</span></button>)}
         </div>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5" checked={inkFriendly} onChange={e=>setInkFriendly(e.target.checked)}/> Ink-friendly version</label>
       </div>
@@ -241,7 +241,7 @@ export function ComingEventuallyBuilder() {
         <h2 className="font-display text-3xl">4. Preview & download</h2>
         <figure className="min-w-0"><figcaption className="mb-2 text-sm font-bold text-[var(--muted)]">Live certificate preview</figcaption><canvas ref={canvas} width={W} height={H} className="h-auto w-full rounded-sm border border-[#c9b38e]" role="img" aria-label={designs[design].title+" certificate for "+(recipient||"someone special")+". "+message+" Expected arrival: "+(arrival||"To be confirmed")}/></figure>
         <Field label="PDF paper size"><select className="lab-input" value={paper} onChange={e=>setPaper(e.target.value)}><option value="letter">US Letter (landscape)</option><option value="a4">A4 (landscape)</option></select></Field>
-        <div className="grid gap-2 sm:grid-cols-2"><button className="lab-button lab-button-primary" disabled={busy} onClick={()=>void exportFile("pdf")}>Download PDF / print</button><button className="lab-button lab-button-secondary" disabled={busy} onClick={()=>void exportFile("png")}>Download image</button></div>
+        <div className="grid gap-2 sm:grid-cols-2"><button className="lab-button lab-button-primary" disabled={busy} onClick={()=>void exportFile("pdf")}>Download PDF</button><button className="lab-button lab-button-secondary" disabled={busy} onClick={()=>void exportFile("png")}>Download image</button></div>
         <details className="lab-panel p-4"><summary className="cursor-pointer font-bold leading-8">Send by email</summary>
           <div className="mt-3 grid gap-3">
             <Field label="Recipient email (optional)"><input type="email" className="lab-input" value={email} maxLength={254} onChange={e=>setEmail(e.target.value)}/></Field>
