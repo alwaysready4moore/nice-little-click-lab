@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { carrierNames, safeTrackingUrl, suggestCarriers, trackingLink, trackingQr, type Carrier } from "@/lib/coming-eventually/tracking";
+import { carrierNames, safeTrackingUrl, suggestCarriers, trackingLink, trackingQr, canMakeTrackingQr, validDraftRecipient, emailDraftLink, type Carrier } from "@/lib/coming-eventually/tracking";
 
 const designs = [
   { name: "The Postal Predicament", title: "Coming Eventually", subtitle: "Your gift is coming", paper: "#fff6e5", ink: "#853d33", accent: "#d9ad80", style: "post" },
@@ -185,10 +185,10 @@ function drawCertificate(canvas: HTMLCanvasElement, v: Certificate, scale = 1, c
   if(v.tracking){
     const matrix=v.qr?trackingQr(v.tracking):null;
     if(matrix){
-      const step=4,x=1250,y=755;
+      const step=4,x=1250,y=741;
       ctx.fillStyle="#fff";ctx.fillRect(x-16,y-16,196,196);ctx.fillStyle="#111";
       matrix.forEach((row,r)=>row.forEach((dark,c)=>{if(dark)ctx.fillRect(x+c*step,y+r*step,step,step);}));
-      text("Scan to track",1332,948,20,205,"Georgia");
+      text("Scan to track",1332,934,20,205,"Georgia");
     }else{
       text("Track gift",1320,850,29,220,"Georgia");
       text("PDF / email link",1320,889,20,220,"Georgia");
@@ -235,8 +235,10 @@ export function ComingEventuallyBuilder() {
   const subject=emailSubject??(tone==="funny"?"About your present...":tone==="heartfelt"?"A gift for you":"Your gift is running late");
   const body=emailDraft??[recipient.trim()?(tone==="formal"?"Dear ":"Hi ")+recipient.trim()+",":"Hi!",message,!surprise&&gift?"Gift: "+gift:"",arrival?"Expected arrival: "+arrival:"",sender.trim()?(tone==="formal"?"Best wishes,\n":tone==="heartfelt"?"Love,\n":"")+sender.trim():""].filter(Boolean).join("\n\n");
   const finalBody=body+(shared?"\n\nTrack your gift: "+shared:"");
-  const validEmail=!email||/^[^\s@,;?&#]+@[^\s@,;?&#]+\.[^\s@,;?&#]+$/.test(email.trim());
-  const mailto="mailto:"+encodeURIComponent(email.trim())+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(finalBody);
+  const validEmail=validDraftRecipient(email);
+  const mailto=emailDraftLink(email,subject,finalBody);
+  const mailtoTooLong=mailto.length>2000;
+  const qrAvailable=canMakeTrackingQr(shared);
   useEffect(()=>{
     let active=true;
     const render=(courier:HTMLImageElement|null=null)=>{if(active&&canvas.current)drawCertificate(canvas.current,{design:designs[design],recipient,sender,gift:surprise?"":gift,occasion,arrival,message,tracking:shared,qr,inkFriendly},1,courier);};
@@ -247,7 +249,7 @@ export function ComingEventuallyBuilder() {
     setBusy(true);setStatus("");
     try{
       await Promise.allSettled([document.fonts.load(font(40)),document.fonts.load(font(100,"Favorite Child"))]);
-      const output=document.createElement("canvas");drawCertificate(output,kind==="png" && (!qr || !trackingQr(shared)) ? {...value,tracking:""} : value,2,value.design.style==="click"?await loadCourier():null);
+      const output=document.createElement("canvas");drawCertificate(output,kind==="png" && (!qr || !qrAvailable) ? {...value,tracking:""} : value,2,value.design.style==="click"?await loadCourier():null);
       const image=await png(output);
       if(kind==="png"){save(image,"coming-eventually.png");setStatus("Image downloaded.");return;}
       const {PDFDocument,PDFName,PDFString}=await import("pdf-lib");
@@ -256,7 +258,7 @@ export function ComingEventuallyBuilder() {
       const w=dims[0]-56,h=w*H/W,x=28,y=(dims[1]-h)/2;
       page.drawImage(embedded,{x,y,width:w,height:h});
       if(shared){
-        const annotation=pdf.context.obj({Type:"Annot",Subtype:"Link",Rect:[x+1220/W*w,y+48/H*h,x+1450/W*w,y+265/H*h],Border:[0,0,0],A:{S:"URI",URI:PDFString.of(shared)}});
+        const annotation=pdf.context.obj({Type:"Annot",Subtype:"Link",Rect:[x+1230/W*w,y+50/H*h,x+1440/W*w,y+278/H*h],Border:[0,0,0],A:{S:"URI",URI:PDFString.of(shared)}});
         page.node.set(PDFName.of("Annots"),pdf.context.obj([pdf.context.register(annotation)]));
       }
       pdf.setTitle("Coming Eventually"); const bytes=await pdf.save();save(new Blob([new Uint8Array(bytes)],{type:"application/pdf"}),"coming-eventually.pdf");
@@ -298,15 +300,15 @@ export function ComingEventuallyBuilder() {
           <div className="mt-3 grid gap-3">
             <Field label="Tracking method"><select className="lab-input" value={mode} onChange={e=>{setMode(e.target.value);setInclude(false);}}><option value="none">No tracking</option><option value="number">Tracking number</option><option value="url">Paste a tracking link</option></select></Field>
             {mode==="number"&&<>
-              <Field label="Tracking number"><input className="lab-input" value={number} maxLength={60} autoComplete="off" onChange={e=>{setNumber(e.target.value);setCarrier("");setInclude(false);}}/></Field>
+              <Field label="Tracking number"><input className="lab-input" value={number} maxLength={60} autoComplete="off" spellCheck={false} autoCapitalize="characters" onChange={e=>{setNumber(e.target.value);setCarrier("");setInclude(false);}}/></Field>
               <Field label="Carrier"><select className="lab-input" value={carrier} onChange={e=>{setCarrier(e.target.value as Carrier|"");setInclude(false);}}><option value="">{suggestions.length===1?"Likely "+carrierNames[suggestions[0]]+" (auto)":"Choose a carrier"}</option>{(Object.keys(carrierNames) as Carrier[]).map(c=><option key={c} value={c}>{carrierNames[c]}</option>)}</select></Field>
               <p className="text-sm text-[var(--muted)]">{suggestions.length>1?"Possible carriers: "+suggestions.map(c=>carrierNames[c]).join(", ")+". Confirm with your order.":"Check the carrier against your order confirmation."}</p>
             </>}
-            {mode==="url"&&<Field label="Tracking URL (HTTPS)"><input className="lab-input" type="url" value={url} maxLength={1000} onChange={e=>{setUrl(e.target.value);setInclude(false);}} placeholder="https://…"/></Field>}
+            {mode==="url"&&<Field label="Tracking URL (HTTPS)"><input className="lab-input" type="url" value={url} maxLength={1000} autoComplete="off" spellCheck={false} autoCapitalize="none" onChange={e=>{setUrl(e.target.value);setInclude(false);}} placeholder="https://…"/></Field>}
             {mode!=="none"&&<p className="text-sm text-[var(--muted)]">Check the tracking page before sharing. Some links reveal order or delivery details.</p>}
             {link&&<><button type="button" className="lab-button lab-button-secondary" onClick={()=>window.open(link,"_blank","noopener,noreferrer")}>Check tracking page ↗</button><p className="break-all text-xs">{new URL(link).hostname}</p><label className="flex min-h-11 items-center gap-3"><input className="size-5" type="checkbox" checked={include} onChange={e=>setInclude(e.target.checked)}/> Include tracking in certificate and email</label></>}
             {shared&&<label className="flex min-h-11 items-center gap-3"><input className="size-5" type="checkbox" checked={qr} onChange={e=>setQr(e.target.checked)}/> Include scannable QR code</label>}
-            {shared&&qr&&!trackingQr(shared)&&<p className="text-sm">This link is too long for a QR code. It can still be included in your PDF or email.</p>}
+            {shared&&qr&&!qrAvailable&&<p className="text-sm">This link is too long for a QR code. It can still be included in your PDF or email.</p>}
             {mode!=="none"&&!link&&<p className="text-sm text-[var(--muted)]">Enter a valid tracking number and carrier or an HTTPS link.</p>}
           </div>
         </details>
@@ -316,26 +318,27 @@ export function ComingEventuallyBuilder() {
         </div>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5" checked={inkFriendly} onChange={e=>setInkFriendly(e.target.checked)}/> Ink-friendly version</label><a href="#certificate-preview" className="lab-button lab-button-primary lg:hidden">Preview &amp; download ↓</a>
       </div>
-      <div id="certificate-preview" className="lab-card grid min-w-0 scroll-mt-6 gap-4 p-4 sm:p-6 lg:sticky lg:top-4">
+      <div id="certificate-preview" tabIndex={-1} className="lab-card grid min-w-0 scroll-mt-6 gap-4 p-4 sm:p-6 lg:sticky lg:top-4">
         <h2 className="font-display text-3xl">4. Preview & download</h2>
-        <figure className="min-w-0"><figcaption className="mb-2 text-sm font-bold text-[var(--muted)]">Live certificate preview</figcaption><canvas ref={canvas} width={W} height={H} className="h-auto w-full rounded-sm border border-[#c9b38e]" role="img" aria-label={designs[design].title+" certificate for "+(recipient||"someone special")+". "+message+" Expected arrival: "+(arrival||"To be confirmed")}/></figure>
+        <figure className="min-w-0"><figcaption className="mb-2 text-sm font-bold text-[var(--muted)]">Live certificate preview</figcaption><canvas ref={canvas} width={W} height={H} className="h-auto w-full rounded-sm border border-[#c9b38e]" role="img" aria-label={[designs[design].title,"For "+(recipient||"someone special"),occasion,!surprise&&gift?"Gift: "+gift:"",message,"Expected arrival: "+(arrival||"To be confirmed"),sender?"From "+sender:"",shared?"Tracking included":""].filter(Boolean).join(". ")}/></figure>
         <Field label="PDF paper size"><select className="lab-input" value={paper} onChange={e=>setPaper(e.target.value)}><option value="letter">US Letter (landscape)</option><option value="a4">A4 (landscape)</option></select></Field>
         <div className="grid gap-2 sm:grid-cols-2"><button className="lab-button lab-button-primary" disabled={busy} onClick={()=>void exportFile("pdf")}>Download PDF</button><button className="lab-button lab-button-secondary" disabled={busy} onClick={()=>void exportFile("png")}>Download image</button></div>
-        {shared&&(!qr||!trackingQr(shared))&&<p className="text-sm text-[var(--muted)]">The tracking link will be in the PDF and email, but not in the PNG without a QR code.</p>}
+        {shared&&(!qr||!qrAvailable)&&<p className="text-sm text-[var(--muted)]">The tracking link will be in the PDF and email, but not in the PNG without a QR code.</p>}
         <details className="lab-panel p-4"><summary className="cursor-pointer font-bold leading-8">Send by email</summary>
           <div className="mt-3 grid gap-3">
-            <Field label="Recipient email (optional)"><input type="email" className="lab-input" value={email} maxLength={254} onChange={e=>setEmail(e.target.value)}/></Field>
+            <Field label="Recipient email (optional)"><input type="email" className="lab-input" value={email} maxLength={254} autoComplete="off" spellCheck={false} aria-invalid={!validEmail} aria-describedby={!validEmail?"draft-email-error":undefined} onChange={e=>setEmail(e.target.value)}/></Field>
             <Field label="Subject"><input className="lab-input" maxLength={140} value={subject} onChange={e=>setEmailSubject(e.target.value)}/></Field>
             <Field label="Email body"><textarea className="lab-input resize-y" rows={7} maxLength={2000} value={body} onChange={e=>setEmailDraft(e.target.value)}/></Field>
             {shared&&<p className="break-all text-sm">Tracking link included: {shared}</p>}
             <button type="button" className="text-button justify-self-start" onClick={()=>{setEmailDraft(null);setEmailSubject(null);}}>Reset email</button>
-            {!validEmail&&<p className="text-sm text-red-800">Enter a valid email address or leave it blank.</p>}
-            <div className="grid gap-2 sm:grid-cols-2"><button type="button" className="lab-button lab-button-primary" disabled={!validEmail} onClick={()=>{window.location.href=mailto;}}>Open email app</button><button type="button" className="lab-button lab-button-secondary" onClick={()=>void copyEmail()}>Copy email</button></div>
-            <p className="text-xs leading-5 text-[var(--muted)]">Your email app will open a draft. To include the certificate, download it and attach it before sending.</p>
+            {!validEmail&&<p id="draft-email-error" className="text-sm text-red-800">Enter one email address or leave it blank.</p>}
+            {mailtoTooLong&&<p className="text-sm text-[var(--muted)]">This draft may be too long for an email app link. Use Copy email instead.</p>}
+            <div className="grid gap-2 sm:grid-cols-2"><button type="button" className="lab-button lab-button-primary" disabled={!validEmail||mailtoTooLong} onClick={()=>{window.location.href=mailto;}}>Open email app</button><button type="button" className="lab-button lab-button-secondary" onClick={()=>void copyEmail()}>Copy email</button></div>
+            <p className="text-xs leading-5 text-[var(--muted)]">Open a draft in your email app, or copy the text into a new email. Download the certificate separately if you want to attach it.</p>
           </div>
         </details>
-        <p role="status" className="text-sm font-semibold text-[var(--accent-strong)]">{busy?"Preparing your certificate…":status}</p>
-        <p className="text-xs leading-5 text-[var(--muted)]">Your entries are not saved by the Lab. Tracking links and email drafts open in other services. Download your certificate before closing this page.</p>
+        <p role="status" aria-live="polite" className="text-sm font-semibold text-[var(--accent-strong)]">{busy?"Preparing your certificate…":status}</p>
+        <p className="text-xs leading-5 text-[var(--muted)]">The Lab does not save your gift details. The site uses general visit analytics. Opening tracking links or email drafts shares the relevant details with those services. Download your certificate before closing this page.</p>
       </div>
     </div>
   </section>;
