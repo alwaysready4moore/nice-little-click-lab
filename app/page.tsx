@@ -91,7 +91,7 @@ export default function HomePage() {
                   Coming Eventually
                 </h2>
                 <p className="mt-3 text-lg leading-7 text-[var(--muted)]">
-                  The gift is late. The thought was on time. Make a little certificate to put under the tree or inside a card.
+                  Still waiting for someone's present to arrive? Give them something to open in the meantime.
                 </p>
               </div>
             </div>
@@ -100,14 +100,14 @@ export default function HomePage() {
               <div>
                 <p className="lab-label">FREE · NO SIGN-UP</p>
                 <p className="mt-3 max-w-md font-mono text-sm leading-6">
-                  Choose a design, add a personal note and optional tracking, then print it or prepare an email.
+                  Make a gift IOU with your own message. Print it at home or send it by email.
                 </p>
               </div>
               <Link
                 href="/clicks/coming-eventually"
                 className="lab-button lab-button-primary"
               >
-                Ready for dispatch
+                Make a gift IOU
               </Link>
             </div>
           </article>
