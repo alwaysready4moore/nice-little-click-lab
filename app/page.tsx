@@ -91,7 +91,7 @@ export default function HomePage() {
                   Coming Eventually
                 </h2>
                 <p className="mt-3 text-lg leading-7 text-[var(--muted)]">
-                  Still waiting for someone's present to arrive? Give them something to open in the meantime.
+                  Still waiting for someone&apos;s present to arrive? Give them something to open in the meantime.
                 </p>
               </div>
             </div>
