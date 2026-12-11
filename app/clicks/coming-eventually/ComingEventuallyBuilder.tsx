@@ -108,10 +108,10 @@ function drawCertificate(canvas: HTMLCanvasElement, v: Certificate) {
   if(v.tracking){
     const matrix=v.qr?trackingQr(v.tracking):null;
     if(matrix){
-      const moduleSize=4,x=1250,y=754;
+      const moduleSize=4,x=1250,y=750;
       ctx.fillStyle="#fff";ctx.fillRect(x-16,y-16,196,196);ctx.fillStyle="#111";
       matrix.forEach((row,r)=>row.forEach((dark,c)=>{if(dark)ctx.fillRect(x+c*moduleSize,y+r*moduleSize,moduleSize,moduleSize);}));
-      line("Scan to track",932,22,205,"Georgia",1332);
+      line("Scan to track",944,22,205,"Georgia",1332);
     } else {
       line("Track gift",859,28,220,"Georgia",1320);
       line("PDF / email link",891,19,220,"Georgia",1320);
