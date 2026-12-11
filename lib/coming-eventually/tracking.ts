@@ -107,3 +107,20 @@ export function trackingQr(value: string): boolean[][] | null {
   }
   return matrix;
 }
+
+/** Accept a single ordinary mailbox, or an empty recipient for a draft. */
+export function validDraftRecipient(value: string): boolean {
+  const email=value.trim();
+  return !email || /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,63}$/.test(email)
+    && !/[\r\n]/.test(value) && !email.split("@")[0].startsWith(".") && !email.split("@")[0].endsWith(".") && !email.includes("..");
+}
+/** Encode draft fields separately; tolerate unpaired UTF-16 surrogates from pasted text. */
+export function emailDraftLink(recipient: string, subject: string, body: string): string {
+  if (!validDraftRecipient(recipient)) return "";
+  const encode=(value:string)=>encodeURIComponent(new TextDecoder().decode(new TextEncoder().encode(value)));
+  return "mailto:"+encode(recipient.trim()).replace(/%40/g,"@")+"?subject="+encode(subject.replace(/[\r\n]+/g," "))+"&body="+encode(body.replace(/\r?\n|\r/g,"\r\n"));
+}
+export function canMakeTrackingQr(value: string): boolean {
+  const length=new TextEncoder().encode(value).length;
+  return length>0&&length<=134;
+}
