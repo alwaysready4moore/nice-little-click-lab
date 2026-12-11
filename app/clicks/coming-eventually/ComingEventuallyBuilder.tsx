@@ -108,9 +108,9 @@ function drawCertificate(canvas: HTMLCanvasElement, v: Certificate) {
   if(v.tracking){
     const matrix=v.qr?trackingQr(v.tracking):null;
     if(matrix){
-      const module=4,x=1250,y=754;
+      const moduleSize=4,x=1250,y=754;
       ctx.fillStyle="#fff";ctx.fillRect(x-16,y-16,196,196);ctx.fillStyle="#111";
-      matrix.forEach((row,r)=>row.forEach((dark,c)=>{if(dark)ctx.fillRect(x+c*module,y+r*module,module,module);}));
+      matrix.forEach((row,r)=>row.forEach((dark,c)=>{if(dark)ctx.fillRect(x+c*moduleSize,y+r*moduleSize,moduleSize,moduleSize);}));
       line("Scan to track",932,22,205,"Georgia",1332);
     } else {
       line("Track gift",859,28,220,"Georgia",1320);
@@ -237,7 +237,7 @@ export function ComingEventuallyBuilder() {
           </div>
         </details>
         <p role="status" className="text-sm font-semibold text-[var(--accent-strong)]">{busy?"Preparing your certificate…":status}</p>
-        <p className="text-xs leading-5 text-[var(--muted)]">Your entries stay in this page until you leave. We don't save them or look up live shipment status. Opening a carrier link or email app passes those details to that service. Save your files before closing.</p>
+        <p className="text-xs leading-5 text-[var(--muted)]">Your entries stay in this page until you leave. We do not save them or look up live shipment status. Opening a carrier link or email app passes those details to that service. Save your files before closing.</p>
       </div>
     </div>
   </section>;
