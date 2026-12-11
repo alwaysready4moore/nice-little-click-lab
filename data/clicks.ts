@@ -132,7 +132,7 @@ export const clicks: Click[] = [
     number: 9,
     name: "Coming Eventually",
     actionLabel: "Make a gift certificate",
-    shortDescription: "Gift running late? Make a printable IOU, add tracking, or send a little note.",
+    shortDescription: "Make a printable gift IOU for a present that will arrive late. Include a message or tracking link.",
     status: "live",
     priceLabel: "Free",
     purchaseMode: "free",
