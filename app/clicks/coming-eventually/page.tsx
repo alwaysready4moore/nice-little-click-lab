@@ -1,3 +1,4 @@
+import { RelatedClicks } from "@/components/clicks/RelatedClicks";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbStructuredData, organizationId } from "@/lib/seo";
@@ -26,5 +27,5 @@ export default function ComingEventuallyPage() {
     ["Can I track my gift?", "You can open the carrier's tracking page from your tracking number or link. Check that the suggested carrier is correct. Coming Eventually does not check delivery status itself."],
     ["Can I keep the gift a surprise?", "Yes. Leave the gift description hidden and choose whether to include tracking. Review your message and tracking page before sending."],
     ["Can I print it or send it by email?", "Download the landscape Letter or A4 PDF to print, or download a PNG to share. Open your email app with a prefilled message and attach the certificate yourself if you wish."],
-  ].map(([q,a])=><details key={q} className="lab-panel p-4"><summary className="cursor-pointer font-bold">{q}</summary><p className="mt-3 leading-7 text-[var(--muted)]">{a}</p></details>)}</div></section></>;
+  ].map(([q,a])=><details key={q} className="lab-panel p-4"><summary className="cursor-pointer font-bold">{q}</summary><p className="mt-3 leading-7 text-[var(--muted)]">{a}</p></details>)}</div></section><RelatedClicks slug="coming-eventually" /></>;
 }

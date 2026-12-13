@@ -1,3 +1,4 @@
+import { RelatedClicks } from "@/components/clicks/RelatedClicks";
 import type { Metadata } from "next";
 import { SeatingChartBuilder } from "@/components/clicks/seating/SeatingChartBuilder";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -52,6 +53,7 @@ export default function TakeYourSeatPage() {
     <>
       <JsonLd data={structuredData} />
       <SeatingChartBuilder />
+      <RelatedClicks slug="take-your-seat" />
     </>
   );
 }
