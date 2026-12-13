@@ -93,7 +93,7 @@ export default function PrivacyPage() {
           <p className="mt-3">
             The Lab uses Google Analytics 4 to understand aggregate traffic:
             pages visited, referring sites, approximate location, and device or
-            browser. Google Analytics uses cookies and similar technology to
+            browser. The site is configured to exclude paid-puzzle receipt pages from analytics. Google Analytics uses cookies and similar technology to
             collect that. Google processes the data according to its{" "}
             <a
               href="https://policies.google.com/technologies/partner-sites"

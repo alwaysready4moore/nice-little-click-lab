@@ -1,5 +1,16 @@
 # Nice Little Click Lab Changelog
 
+## 2026-12-13 — The Little Discovery & Frontend Polish Update
+
+- Released Click No. 009, Coming Eventually, a free late-gift certificate maker.
+- Organized nine products into intent-based collections, linked related Clicks, and surfaced Guides.
+- Improved paid-puzzle backup recovery and browser storage failure handling.
+- Added a native furniture selector, keyboard position announcements, and clearer privacy copy.
+- Added illustrative puzzle-and-answer-key gift samples and previews for every Click.
+- Excluded receipt routes from analytics loading, tightened receipt-document security headers, and synchronized the machine-readable catalog and sitemap dates.
+- Added regression tests for purchase recovery, gift samples, catalog consistency and receipt-path classification.
+- Browser/network verification, GA4 redaction settings, and Stripe test-mode checks remain release verification items.
+
 ## 2026-10-23 — Click No. 008: Take Your Seat
 
 - Released the free seating chart builder for weddings and classrooms.

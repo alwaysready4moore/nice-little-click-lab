@@ -1,4 +1,5 @@
 import { siteConfig } from "@/lib/site";
+import { clicks } from "@/data/clicks";
 
 export const dynamic = "force-static";
 
@@ -12,11 +13,10 @@ Nice Little Click Lab is a small web-product studio operated by Moore Family Pri
 
 - [Home](${siteConfig.url}/): Studio overview and featured Clicks.
 - [All Clicks](${siteConfig.url}/clicks): Current catalog of tools, games, and gifts.
-- [Meeting Cost Ticker](${siteConfig.url}/clicks/meeting-cost-ticker): Free browser-based meeting cost calculator with a live timer and downloadable receipt.
-- [Instant Custom Crossword Gift](${siteConfig.url}/clicks/custom-crossword): A $4 personalized crossword builder that creates a printable two-page PDF from answers and clues.
-- [Please Advise](${siteConfig.url}/clicks/please-advise): Free workplace email game with 10- or 20-email sessions.
-- [Custom Word Search Gift](${siteConfig.url}/clicks/custom-word-search): A $3 personalized word-search builder with a printable puzzle and answer key.
-- [Should This Have Been an Email?](${siteConfig.url}/clicks/should-have-been-an-email): A free seven-question meeting test with a downloadable verdict.
+- [Guides](${siteConfig.url}/guides): Practical guides for gifts and events.
+${clicks.filter((click) => click.status === "live").map((click) =>
+  `- [${click.name}](${siteConfig.url}/clicks/${click.slug}): ${click.priceLabel}. ${click.shortDescription}`,
+).join("\n")}
 - [About](${siteConfig.url}/about): What the Lab makes and how a Click is designed.
 - [Contact](${siteConfig.url}/contact): Support, feedback, and purchase help.
 - [Privacy](${siteConfig.url}/privacy): How browser data, payments, hosting logs, and personalized entries are handled.
@@ -64,6 +64,32 @@ Nice Little Click Lab is a small web-product studio operated by Moore Family Pri
 - Output: An on-screen verdict with an optional downloadable image.
 - Data handling: Answers stay in the browser and are not saved by the Lab or sent to an AI service.
 - Important limitation: The verdict is a playful meeting-design prompt, not HR, legal, accessibility, or workplace-policy advice.
+
+### Halloween Candy Calculator
+
+- Price: Free.
+- Output: Estimated candy pieces, backup candy and bag count.
+- Account required: No.
+
+### Gift Budget Splitter
+
+- Price: Free.
+- Output: A budget allocation across recipients, with a reserve and printable results.
+- Account required: No.
+
+### Take Your Seat
+
+- Price: Free.
+- Output: A room layout and seat assignments for weddings or classrooms, with project-file saving, room-image export and printing.
+- Data handling: Names stay in the browser. Save a project file to continue later; there is no automatic save.
+- Important limitation: The illustrated layout is not a measured floor plan.
+
+### Coming Eventually
+
+- Price: Free.
+- Output: A personalized late-gift certificate as a printable PDF or PNG, with an optional email draft and tracking information.
+- Data handling: Certificate details are processed in the browser. Opening external tracking pages or an email application shares relevant details with those services.
+- Important limitation: The tool does not check delivery status or send email itself.
 
 ## Contact
 
