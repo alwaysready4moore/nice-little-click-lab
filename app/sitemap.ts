@@ -13,9 +13,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "", lastModified: siteConfig.lastUpdated },
     { path: "/clicks", lastModified: siteConfig.lastUpdated },
     { path: "/guides", lastModified: guidesUpdatedAt },
-    { path: "/about", lastModified: "2026-08-17" },
+    { path: "/about", lastModified: siteConfig.lastUpdated },
     { path: "/contact", lastModified: "2026-08-17" },
-    { path: "/privacy", lastModified: "2026-11-08" },
+    { path: "/privacy", lastModified: "2026-12-13" },
     { path: "/terms", lastModified: "2026-08-01" },
   ];
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { PrivacyAwareAnalytics } from "@/components/site/PrivacyAwareAnalytics";
 import "./globals.css";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
         url: siteConfig.socialImage,
         width: 1200,
         height: 630,
-        alt: "Nice Little Click Lab logo with Click, the golden retriever lab assistant",
+        alt: "Nice Little Click Lab logo with Click, the lab assistant",
       },
     ],
   },
@@ -120,10 +120,8 @@ export default function RootLayout({
         <main id="main-content" tabIndex={-1}>{children}</main>
         <SiteFooter />
         <JsonLd data={websiteStructuredData} />
+        {process.env.NODE_ENV === "production" ? <PrivacyAwareAnalytics /> : null}
       </body>
-      {process.env.NODE_ENV === "production" ? (
-        <GoogleAnalytics gaId="G-VPP8HQ08RC" />
-      ) : null}
     </html>
   );
 }

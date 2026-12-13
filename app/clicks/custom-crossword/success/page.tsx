@@ -5,6 +5,7 @@ import styles from "./success.module.css";
 export const metadata = {
   title: "Your crossword is ready",
   robots: { index: false, follow: false },
+  referrer: "no-referrer",
 };
 
 export default function CrosswordSuccessPage() {

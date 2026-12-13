@@ -25,7 +25,7 @@ export const clicks: Click[] = [
     purchaseMode: "free",
     deliveryMode: "onsite",
     featured: true,
-    updatedAt: "2026-08-17",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "custom-crossword",
@@ -38,7 +38,7 @@ export const clicks: Click[] = [
     purchaseMode: "stripe",
     deliveryMode: "download",
     featured: true,
-    updatedAt: "2026-08-17",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "please-advise",
@@ -52,7 +52,7 @@ export const clicks: Click[] = [
     purchaseMode: "free",
     deliveryMode: "onsite",
     featured: true,
-    updatedAt: "2026-08-17",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "custom-word-search",
@@ -66,7 +66,7 @@ export const clicks: Click[] = [
     purchaseMode: "stripe",
     deliveryMode: "download",
     featured: true,
-    updatedAt: "2026-08-17",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "should-have-been-an-email",
@@ -80,7 +80,7 @@ export const clicks: Click[] = [
     purchaseMode: "free",
     deliveryMode: "onsite",
     featured: true,
-    updatedAt: "2026-08-17",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "halloween-candy-calculator",
@@ -95,7 +95,7 @@ export const clicks: Click[] = [
     deliveryMode: "onsite",
     featured: true,
     badge: "SEASONAL",
-    updatedAt: "2026-10-06",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "gift-budget-splitter",
@@ -109,7 +109,7 @@ export const clicks: Click[] = [
     purchaseMode: "free",
     deliveryMode: "onsite",
     featured: true,
-    updatedAt: "2026-10-13",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "take-your-seat",
@@ -123,7 +123,7 @@ export const clicks: Click[] = [
     purchaseMode: "free",
     deliveryMode: "onsite",
     featured: true,
-    updatedAt: "2026-10-23",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "coming-eventually",
@@ -137,6 +137,6 @@ export const clicks: Click[] = [
     deliveryMode: "download",
     featured: true,
     badge: "NEW",
-    updatedAt: "2026-12-11",
+    updatedAt: "2026-12-13",
   },
 ];

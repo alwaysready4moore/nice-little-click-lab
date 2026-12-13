@@ -166,3 +166,34 @@ test("illustrative gift samples contain complete real puzzles", () => {
     assert.equal(actual, p.normalized);
   }
 });
+
+test("every live Click has exactly one collection and valid related links", () => {
+  const { clicks } = loadTypeScript("data/clicks.ts");
+  const { clickCollections, getRelatedClicks } = loadTypeScript("data/click-collections.ts");
+  const all = clickCollections.flatMap(shelf => shelf.items.map(click => click.slug));
+  assert.equal(new Set(all).size, all.length);
+  assert.deepEqual([...all].sort(), clicks.map(click => click.slug).sort());
+  const live = clicks.filter(click => click.status === "live");
+  for (const click of live) {
+    const related = getRelatedClicks(click.slug);
+    assert.ok(related.length <= 2);
+    assert.equal(new Set(related.map(item => item.slug)).size, related.length);
+    for (const item of related) {
+      assert.notEqual(item.slug, click.slug);
+      assert.equal(item.status, "live");
+      assert.ok(live.some(candidate => candidate.slug === item.slug));
+    }
+  }
+});
+
+test("paid receipt paths are excluded from analytics without excluding puzzle builders", () => {
+  const { receiptPaths, isReceiptPath } = loadTypeScript("lib/analytics-policy.ts");
+  for (const path of receiptPaths) {
+    assert.equal(isReceiptPath(path), true);
+    assert.equal(isReceiptPath(path + "/"), true);
+    assert.equal(isReceiptPath(path.replace("/success", "")), false);
+  }
+  for (const path of ["/", "/clicks", "/guides", "/clicks/coming-eventually"]) {
+    assert.equal(isReceiptPath(path), false);
+  }
+});
