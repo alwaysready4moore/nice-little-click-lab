@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { generateCrossword } from "../../../lib/crossword";
 import type {
   CrosswordInput,
@@ -59,7 +59,7 @@ function completeEntries(entries: DraftEntry[]) {
   );
 }
 
-export function CustomCrosswordBuilder() {
+export function CustomCrosswordBuilder({ giftSample }: { giftSample?: ReactNode }) {
   const [title, setTitle] = useState("A Little Puzzle About Us");
   const [dedication, setDedication] = useState("");
   const [entries, setEntries] = useState<DraftEntry[]>(starterEntries);
@@ -176,8 +176,9 @@ export function CustomCrosswordBuilder() {
     setEntries(examples);
     setTitle("Our Story, One Clue at a Time");
     setDedication("For the person who remembers every chapter.");
-    setResult(null);
-    setNotice("Example memories loaded. Change anything you like.");
+    const exampleResult = generateCrossword(examples, { maxAttempts: 360, requireAll: false, seed: crosswordSeed(examples) });
+    setResult(exampleResult);
+    setNotice(exampleResult.unplaced.length ? "Example memories loaded. A few still need arranging." : "Here’s a sample puzzle. Change any memory to make it yours.");
   }
 
   function buildPuzzle() {
@@ -254,6 +255,7 @@ export function CustomCrosswordBuilder() {
         </p>
       </section>
 
+      {!result && giftSample}
       <div className={styles.workspace}>
         <section className={styles.editor} aria-labelledby="memory-heading">
           <div className={styles.sectionHeading}>
@@ -262,7 +264,7 @@ export function CustomCrosswordBuilder() {
               <h2 id="memory-heading">Your memories</h2>
             </div>
             <button className={styles.textButton} type="button" onClick={loadExample}>
-              Try an example
+              See a sample puzzle
             </button>
           </div>
 

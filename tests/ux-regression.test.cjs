@@ -153,3 +153,16 @@ test("paid receipt recovery rejects corrupt or mismatched storage and accepts a 
     else delete globalThis.crypto;
   }
 });
+
+test("illustrative gift samples contain complete real puzzles", () => {
+  const { crosswordGiftSample, wordSearchGiftSample } = loadTypeScript("lib/gift-samples.ts");
+  assert.equal(crosswordGiftSample.success, true);
+  assert.equal(crosswordGiftSample.unplaced.length, 0);
+  assert.equal(crosswordGiftSample.placements.length, 8);
+  assert.equal(wordSearchGiftSample.placements.length, 10);
+  for (const p of wordSearchGiftSample.placements) {
+    let actual = "";
+    for (let i = 0; i < p.normalized.length; i++) actual += wordSearchGiftSample.grid[p.startRow + i * p.deltaRow][p.startCol + i * p.deltaCol];
+    assert.equal(actual, p.normalized);
+  }
+});

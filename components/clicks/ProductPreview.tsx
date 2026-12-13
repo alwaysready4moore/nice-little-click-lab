@@ -1,17 +1,11 @@
-import { generateCrossword } from "@/lib/crossword/generateCrossword";
-import { generateWordSearch } from "@/lib/wordsearch/generateWordSearch";
+import { GiftSample } from "./GiftSample";
 import { createProject, seatPositions } from "@/lib/seating";
 import styles from "./product-preview.module.css";
 
-const words = ["PEACHES", "BALTIMORE", "BEES", "BOOKSHOP", "JOSIE", "HONEY", "SUNDAY", "MUSEUM", "GARDEN", "PICNIC"];
-// Fixed examples use the same layout engines as the tools, without client JavaScript.
-const crossword = generateCrossword(words.slice(0, 8).map((answer, index) => ({
-  id: String(index), answer, clue: `Memory ${index + 1}`,
-})), { seed: 42, maxAttempts: 20 });
-const wordSearch = generateWordSearch(words.map((word, index) => ({ id: String(index), word })), "easy", 42);
 const room = createProject("wedding");
 
 export function ProductPreview({ slug }: { slug: string }) {
+  if (slug === "custom-crossword" || slug === "custom-word-search") return <GiftSample kind={slug === "custom-crossword" ? "crossword" : "wordsearch"} />;
   if (slug === "coming-eventually") return (
     <figure className={styles.preview}>
       <figcaption className={styles.caption}><span>For a gift arriving late</span><span className={styles.sample}>Sample certificate</span></figcaption>
@@ -36,38 +30,42 @@ export function ProductPreview({ slug }: { slug: string }) {
       </svg>
     </figure>
   );
-  if (!["custom-crossword", "custom-word-search", "take-your-seat"].includes(slug)) return null;
-  const seating = slug === "take-your-seat";
-  const search = slug === "custom-word-search";
+  if (slug === "take-your-seat") return (
+    <figure className={styles.preview}>
+      <figcaption className={styles.caption}><span>Everyone has a place</span><span className={styles.sample}>Sample layout</span></figcaption>
+      <svg viewBox="0 0 1200 800" className={styles.room} role="img" aria-label="Example wedding room with tables and seats">
+        {room.furniture.map((table, index) => (
+          <g key={table.id}>
+            {seatPositions(table).map((seat, i) => <rect key={i} x={table.x + seat.x - seat.width / 2} y={table.y + seat.y - seat.height / 2} width={seat.width} height={seat.height} rx="10" fill="#fffaf2" stroke="#315f5b" strokeWidth="3" />)}
+            <ellipse cx={table.x} cy={table.y} rx="59" ry="48" fill={index % 2 ? "#d6e8d9" : "#f6d3c8"} stroke="#39352f" strokeWidth="4" />
+            <text x={table.x} y={table.y + 5} textAnchor="middle" fontSize="22" fill="#222">{index + 1}</text>
+          </g>
+        ))}
+      </svg>
+    </figure>
+  );
+  return <LittleToolPreview slug={slug} />;
+}
+
+function LittleToolPreview({ slug }: { slug: string }) {
+  const examples: Record<string, { title: string; tag: string; value: string; note: string; detail: string; tone: string }> = {
+    "meeting-cost-ticker": { title: "The cost of this meeting", tag: "MEETING IN PROGRESS", value: "$142.50", note: "00:30:00 elapsed", detail: "6 attendees · $285 combined hourly cost", tone: "ticker" },
+    "please-advise": { title: "Inbox orientation", tag: "NEW MESSAGE · 01", value: "RE: Lunch plans", note: "Do all 42 recipients really need a reply?", detail: "Reply  ·  Reply all  ·  Ignore", tone: "inbox" },
+    "should-have-been-an-email": { title: "A calendar verdict", tag: "MEETING REVIEW", value: "Try an email.", note: "Some things can stay in the inbox.", detail: "Seven questions. One little verdict.", tone: "verdict" },
+    "gift-budget-splitter": { title: "One budget, four gifts", tag: "THE GIFT LIST", value: "$100.00", note: "$25 · $25 · $25 · $25", detail: "An illustrative equal split, no reserve", tone: "budget" },
+    "halloween-candy-calculator": { title: "The porch is prepared", tag: "CANDY COUNT", value: "180 pieces", note: "60 visitors × 3 treats", detail: "Example before backup candy", tone: "candy" },
+  };
+  const example = examples[slug];
+  if (!example) return null;
   return (
     <figure className={styles.preview}>
-      <figcaption className={styles.caption}>
-        <span>{seating ? "Everyone has a place" : "A little puzzle about us"}</span>
-        <span className={styles.sample}>Sample {seating ? "layout" : "puzzle"}</span>
-      </figcaption>
-      {seating ? (
-        <svg viewBox="0 0 1200 800" className={styles.room} role="img" aria-label="Example wedding room with six round tables and eight seats at each table">
-          {room.furniture.map((table, index) => (
-            <g key={table.id}>
-              {seatPositions(table).map((seat, i) => <rect key={i} x={table.x + seat.x - seat.width / 2} y={table.y + seat.y - seat.height / 2} width={seat.width} height={seat.height} rx="10" fill="#fffaf2" stroke="#315f5b" strokeWidth="3" />)}
-              <ellipse cx={table.x} cy={table.y} rx="59" ry="48" fill={index % 2 ? "#d6e8d9" : "#f6d3c8"} stroke="#39352f" strokeWidth="4" />
-              <text x={table.x} y={table.y + 5} textAnchor="middle" fontSize="22" fill="#222">{index + 1}</text>
-            </g>
-          ))}
-        </svg>
-      ) : search ? (
-        <svg viewBox={`0 0 ${wordSearch.size * 20} ${wordSearch.size * 20}`} className={styles.puzzle} role="img" aria-label="Example word search generated with names, places, and shared memories">
-          {wordSearch.grid.flatMap((row, r) => row.map((letter, c) => <text key={`${r}-${c}`} x={c * 20 + 10} y={r * 20 + 14} textAnchor="middle" fontSize="12" fill="#315f5b" fontFamily="monospace">{letter}</text>))}
-        </svg>
-      ) : (
-        <svg viewBox={`-1 -1 ${crossword.grid.cols * 20 + 2} ${crossword.grid.rows * 20 + 2}`} className={styles.puzzle} role="img" aria-label="Example connected crossword grid generated from eight shared memories">
-          {crossword.grid.cells.map(cell => <g key={`${cell.row}-${cell.col}`}>
-            <rect x={cell.col * 20} y={cell.row * 20} width="20" height="20" fill="#fff" stroke="#7c746b" strokeWidth="0.8" />
-            {cell.number && <text x={cell.col * 20 + 2} y={cell.row * 20 + 6} fontSize="5" fill="#222">{cell.number}</text>}
-          </g>)}
-        </svg>
-      )}
-      {!seating && <p className={styles.words}>{search ? "PEACHES · BOOKSHOP · SUNDAY" : "Names, places, and the stories behind them."}</p>}
+      <figcaption className={styles.caption}><span>{example.title}</span><span className={styles.sample}>Illustrative example</span></figcaption>
+      <div className={`${styles.toolMini} ${styles[example.tone]}`}>
+        <span className={styles.miniTag}>{example.tag}</span>
+        <strong className={styles.miniValue}>{example.value}</strong>
+        <span className={styles.miniNote}>{example.note}</span>
+        <span className={styles.miniDetail}>{example.detail}</span>
+      </div>
     </figure>
   );
 }

@@ -9,6 +9,7 @@ import {
 } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { CustomCrosswordBuilder } from "./CustomCrosswordBuilder";
+import { GiftSample } from "@/components/clicks/GiftSample";
 
 const pagePath = "/clicks/custom-crossword";
 
@@ -143,7 +144,7 @@ export default function CustomCrosswordPage() {
   return (
     <>
       <JsonLd data={productStructuredData} />
-      <CustomCrosswordBuilder />
+      <CustomCrosswordBuilder giftSample={<GiftSample kind="crossword" showcase />} />
 
       <section
         aria-labelledby="crossword-included-heading"
