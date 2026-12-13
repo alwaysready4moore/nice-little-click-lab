@@ -9,6 +9,7 @@ import {
 } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { CustomWordSearchBuilder } from "./CustomWordSearchBuilder";
+import { GiftSample } from "@/components/clicks/GiftSample";
 
 const pagePath = "/clicks/custom-word-search";
 
@@ -102,7 +103,7 @@ export default function CustomWordSearchPage() {
   return (
     <>
       <JsonLd data={structuredData} />
-      <CustomWordSearchBuilder />
+      <CustomWordSearchBuilder giftSample={<GiftSample kind="wordsearch" showcase />} />
       <FaqSection
         id="custom-word-search-faq"
         eyebrow="Before Click starts hiding things"

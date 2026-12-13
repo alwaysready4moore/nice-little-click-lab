@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { generateWordSearch, normalizeWord, type WordSearchDifficulty, type WordSearchInput, type WordSearchResult, type WordSearchTheme } from "../../../lib/wordsearch";
 import type { WordSearchPurchasePayload } from "../../../lib/wordsearch/purchase";
 import { savePurchaseBackup } from "../../../lib/purchase-backup";
@@ -12,7 +12,7 @@ const exampleWords = ["Peaches", "Bookshop", "Sunday", "Baltimore", "Honey", "Mu
 
 function makeId() { return `word-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`; }
 
-export function CustomWordSearchBuilder() {
+export function CustomWordSearchBuilder({ giftSample }: { giftSample?: ReactNode }) {
   const [title, setTitle] = useState("A Little Word Search About Us");
   const [dedication, setDedication] = useState("");
   const [words, setWords] = useState<WordSearchInput[]>(starters);
@@ -170,6 +170,7 @@ export function CustomWordSearchBuilder() {
       <p>Make a printable puzzle from names, memories, inside jokes, and the oddly specific things your person loves.</p>
     </section>
 
+    {!result && giftSample}
     <div className={styles.workspace}>
       <section className={styles.editor} aria-labelledby="words-heading">
         <div className={styles.sectionHeading}><div><p className={styles.step}>Step 1</p><h2 id="words-heading">Your words</h2></div><button className={styles.secondaryButton} type="button" onClick={loadExample}>See a sample puzzle</button></div>
