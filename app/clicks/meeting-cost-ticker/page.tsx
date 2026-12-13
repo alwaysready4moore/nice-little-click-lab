@@ -1,3 +1,4 @@
+import { RelatedClicks } from "@/components/clicks/RelatedClicks";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqSection, type FaqItem } from "@/components/seo/FaqSection";
@@ -197,6 +198,7 @@ export default function MeetingCostTickerPage() {
         intro="The number is meant to make an invisible cost visible, without pretending it belongs in the accounting ledger."
         items={meetingFaqs}
       />
+      <RelatedClicks slug="meeting-cost-ticker" />
     </>
   );
 }

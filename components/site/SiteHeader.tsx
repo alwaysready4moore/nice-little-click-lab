@@ -29,6 +29,13 @@ export function SiteHeader() {
           </Link>
 
           <Link
+            href="/guides"
+            className="transition hover:text-[var(--accent-strong)]"
+          >
+            Guides
+          </Link>
+
+          <Link
             href="/about"
             className="transition hover:text-[var(--accent-strong)]"
           >

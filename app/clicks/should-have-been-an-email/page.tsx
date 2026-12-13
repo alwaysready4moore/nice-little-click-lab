@@ -1,3 +1,4 @@
+import { RelatedClicks } from "@/components/clicks/RelatedClicks";
 import type { Metadata } from "next";
 import { ShouldEmailTool } from "@/components/clicks/should-email/ShouldEmailTool";
 import { FaqSection, type FaqItem } from "@/components/seo/FaqSection";
@@ -103,6 +104,7 @@ export default function ShouldHaveBeenAnEmailPage() {
         intro="The meeting may be debatable. The rules of this tiny Click are not."
         items={faqs}
       />
+      <RelatedClicks slug="should-have-been-an-email" />
     </>
   );
 }

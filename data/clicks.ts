@@ -66,7 +66,6 @@ export const clicks: Click[] = [
     purchaseMode: "stripe",
     deliveryMode: "download",
     featured: true,
-    badge: "NEW GIFT",
     updatedAt: "2026-08-17",
   },
   {
@@ -124,7 +123,6 @@ export const clicks: Click[] = [
     purchaseMode: "free",
     deliveryMode: "onsite",
     featured: true,
-    badge: "NEW",
     updatedAt: "2026-10-23",
   },
   {

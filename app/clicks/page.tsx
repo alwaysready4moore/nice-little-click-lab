@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { clickCollections } from "@/data/click-collections";
 import { ClickCard } from "@/components/clicks/ClickCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { clicks } from "@/data/clicks";
@@ -85,6 +87,8 @@ function clickStructuredItem(click: (typeof clicks)[number]) {
   };
 }
 
+const catalogClicks = clickCollections.flatMap((shelf) => shelf.items);
+
 const clickListStructuredData = {
   "@context": "https://schema.org",
   "@graph": [
@@ -93,8 +97,8 @@ const clickListStructuredData = {
       name: "Nice Little Click Lab products",
       description:
         "The current catalog of small web tools, games, and personalized digital gifts from Nice Little Click Lab.",
-      numberOfItems: clicks.length,
-      itemListElement: clicks.map((click, index) => ({
+      numberOfItems: catalogClicks.length,
+      itemListElement: catalogClicks.map((click, index) => ({
         "@type": "ListItem",
         position: index + 1,
         item: clickStructuredItem(click),
@@ -125,9 +129,27 @@ export default function ClicksPage() {
           The shelf is small on purpose. Good things are being made.
         </p>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
-          {clicks.map((click) => (
-            <ClickCard key={click.slug} click={click} />
+        <nav aria-label="Click collections" className="mt-8 flex flex-wrap gap-3">
+          {clickCollections.map((shelf) => (
+            <Link key={shelf.id} href={`#${shelf.id}`} className="lab-button lab-button-secondary">
+              {shelf.intent}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="mt-12 space-y-14">
+          {clickCollections.map((shelf) => (
+            <section key={shelf.id} id={shelf.id} aria-labelledby={`${shelf.id}-heading`} className="scroll-mt-36">
+              <div className="mb-5 border-b border-dashed border-[var(--border)] pb-4">
+                <h2 id={`${shelf.id}-heading`} className="lab-heading text-3xl sm:text-4xl">{shelf.name}</h2>
+                <p className="mt-2 leading-7 text-[var(--muted)]">{shelf.description}</p>
+              </div>
+              <div className="grid gap-6 md:grid-cols-2">
+                {shelf.items.map((click) => (
+                  <ClickCard key={click.slug} click={click} headingLevel={3} />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       </section>

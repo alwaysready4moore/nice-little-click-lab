@@ -1,3 +1,4 @@
+import { RelatedClicks } from "@/components/clicks/RelatedClicks";
 import type { Metadata } from "next";
 import { FaqSection, type FaqItem } from "@/components/seo/FaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -109,6 +110,7 @@ export default function CustomWordSearchPage() {
         intro="The important bits about words, payment, downloads, and privacy."
         items={faqs}
       />
+      <RelatedClicks slug="custom-word-search" />
     </>
   );
 }

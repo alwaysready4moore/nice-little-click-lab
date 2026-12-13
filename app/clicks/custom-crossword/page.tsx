@@ -1,3 +1,4 @@
+import { RelatedClicks } from "@/components/clicks/RelatedClicks";
 import type { Metadata } from "next";
 import { FaqSection, type FaqItem } from "@/components/seo/FaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -182,6 +183,7 @@ export default function CustomCrosswordPage() {
         intro="Everything important about the entries, preview, payment, download, and privacy lives right here."
         items={crosswordFaqs}
       />
+      <RelatedClicks slug="custom-crossword" />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { RelatedClicks } from "@/components/clicks/RelatedClicks";
 import type { Metadata } from "next";
 import { GiftBudgetSplitter } from "@/components/clicks/gift-budget/GiftBudgetSplitter";
 import { FaqSection, type FaqItem } from "@/components/seo/FaqSection";
@@ -102,6 +103,7 @@ export default function GiftBudgetSplitterPage() {
         intro="No accounts, no hidden math, and no surprise bill from the Lab."
         items={faqs}
       />
+      <RelatedClicks slug="gift-budget-splitter" />
     </>
   );
 }

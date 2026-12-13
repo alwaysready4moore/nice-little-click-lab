@@ -1,3 +1,4 @@
+import { RelatedClicks } from "@/components/clicks/RelatedClicks";
 import type { Metadata } from "next";
 import { HalloweenCandyCalculator } from "@/components/clicks/halloween-candy/HalloweenCandyCalculator";
 import { FaqSection, type FaqItem } from "@/components/seo/FaqSection";
@@ -103,6 +104,7 @@ export default function HalloweenCandyCalculatorPage() {
         intro="The candy math is simple on purpose. The important part is knowing what assumptions went into your pile."
         items={faqs}
       />
+      <RelatedClicks slug="halloween-candy-calculator" />
     </>
   );
 }

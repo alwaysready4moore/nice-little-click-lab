@@ -1,3 +1,4 @@
+import { RelatedClicks } from "@/components/clicks/RelatedClicks";
 import type { Metadata } from "next";
 import { PleaseAdviseGame } from "@/components/clicks/please-advise/PleaseAdviseGame";
 import { FaqSection, type FaqItem } from "@/components/seo/FaqSection";
@@ -106,6 +107,7 @@ export default function PleaseAdvisePage() {
         intro="A quick briefing before you make a fictional email decision with wildly disproportionate consequences."
         items={pleaseAdviseFaqs}
       />
+      <RelatedClicks slug="please-advise" />
     </>
   );
 }

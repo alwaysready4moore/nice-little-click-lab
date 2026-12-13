@@ -4,6 +4,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbStructuredData, organizationId } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
+import { clicks } from "@/data/clicks";
 
 export const metadata: Metadata = {
   title: "About the Lab",
@@ -56,6 +57,7 @@ const clickPrinciples = [
 ];
 
 export default function AboutPage() {
+  const latest = [...clicks].filter((click) => click.status === "live").sort((a, b) => b.number - a.number)[0];
   return (
     <>
       <JsonLd data={aboutStructuredData} />
@@ -147,24 +149,22 @@ export default function AboutPage() {
         </div>
 
         <div className="mt-7 grid gap-6 md:grid-cols-2">
-          <article className="lab-card p-7 sm:p-8">
-            <p className="click-number">Another free Click</p>
-            <h3 className="lab-heading mt-5 text-4xl">
-              Should This Have Been an Email?
-            </h3>
-            <p className="mt-4 leading-7 text-[var(--muted)]">
-              Answer seven questions and let Click issue a calendar verdict.
-            </p>
-            <Link
-              className="mt-6 inline-flex font-bold text-[var(--accent-strong)] underline decoration-1 underline-offset-4"
-              href="/clicks/should-have-been-an-email"
-            >
-              Try the meeting test
-            </Link>
-          </article>
+          {latest && (
+            <article className="lab-card p-7 sm:p-8">
+              <p className="click-number">Fresh from the Lab · Click No. {String(latest.number).padStart(3, "0")}</p>
+              <h3 className="lab-heading mt-5 text-4xl">{latest.name}</h3>
+              <p className="mt-4 leading-7 text-[var(--muted)]">{latest.shortDescription}</p>
+              <Link
+                className="mt-6 inline-flex font-bold text-[var(--accent-strong)] underline decoration-1 underline-offset-4"
+                href={`/clicks/${latest.slug}`}
+              >
+                {latest.actionLabel}
+              </Link>
+            </article>
+          )}
 
           <article className="lab-card p-7 sm:p-8">
-            <p className="click-number">Newest gift</p>
+            <p className="click-number">From the gift shelf</p>
             <h3 className="lab-heading mt-5 text-4xl">
               Custom Word Search Gift
             </h3>
