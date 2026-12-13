@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { generateWordSearch, normalizeWord, type WordSearchDifficulty, type WordSearchInput, type WordSearchResult, type WordSearchTheme } from "../../../lib/wordsearch";
 import type { WordSearchPurchasePayload } from "../../../lib/wordsearch/purchase";
 import { savePurchaseBackup } from "../../../lib/purchase-backup";
+import { readSessionItem, removeSessionItem, writeSessionItem } from "../../../lib/session-storage";
 import styles from "./custom-word-search.module.css";
 
 const starters: WordSearchInput[] = Array.from({ length: 10 }, (_, index) => ({ id: `word-${index + 1}`, word: "" }));
@@ -47,7 +48,7 @@ export function CustomWordSearchBuilder() {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       try {
-        const stored = sessionStorage.getItem("nlcl-wordsearch:draft");
+        const stored = readSessionItem("nlcl-wordsearch:draft");
         if (stored) {
           const parsed = JSON.parse(stored) as Partial<WordSearchPurchasePayload> & {
             previewGenerated?: boolean;
@@ -66,10 +67,10 @@ export function CustomWordSearchBuilder() {
           }
         }
         if (new URLSearchParams(window.location.search).get("checkout") === "cancelled") {
-          setNotice("Checkout cancelled. Your word search is still here.");
+          setNotice(stored ? "Checkout cancelled. Review your restored draft before trying again." : "Checkout cancelled. No saved draft was found in this tab.");
         }
       } catch {
-        sessionStorage.removeItem("nlcl-wordsearch:draft");
+        removeSessionItem("nlcl-wordsearch:draft");
       } finally {
         setDraftRestored(true);
       }
@@ -93,7 +94,7 @@ export function CustomWordSearchBuilder() {
   }, [draftRestored, title, dedication, words, difficulty, theme, includeClickOnAnswerKey, result]);
 
   function clearDraft() {
-    sessionStorage.removeItem("nlcl-wordsearch:draft");
+    removeSessionItem("nlcl-wordsearch:draft");
     setTitle("A Little Word Search About Us");
     setDedication("");
     setWords(starters.map((item) => ({ ...item })));
@@ -154,8 +155,10 @@ export function CustomWordSearchBuilder() {
       const response = await fetch("/api/wordsearch/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await response.json() as { url?: string; puzzleHash?: string; error?: string };
       if (!response.ok || !data.url || !data.puzzleHash) throw new Error(data.error || "Checkout could not start.");
-      sessionStorage.setItem(`nlcl-wordsearch:${data.puzzleHash}`, JSON.stringify(payload));
-      sessionStorage.setItem("nlcl-wordsearch:draft", JSON.stringify(payload));
+      if (!writeSessionItem(`nlcl-wordsearch:${data.puzzleHash}`, JSON.stringify(payload))) {
+        throw new Error("This browser could not save your purchase details. You have not been charged. Save your backup and allow browser session storage before trying again.");
+      }
+      writeSessionItem("nlcl-wordsearch:draft", JSON.stringify(payload));
       window.location.assign(data.url);
     } catch (error) { setCheckoutState("idle"); setCheckoutError(error instanceof Error ? error.message : "Checkout could not start."); }
   }
@@ -209,9 +212,9 @@ export function CustomWordSearchBuilder() {
           <footer>Nice Little Click Lab · Click No. 004</footer>
         </div>}
         {result && <div className={styles.purchaseBox}><label className={styles.checkLabel}><input type="checkbox" checked={includeClickOnAnswerKey} onChange={(event) => setIncludeClickOnAnswerKey(event.target.checked)} />Let Click sign the answer key</label><p><strong>$3, one time.</strong> Your two-page PDF includes the printable puzzle on page one and its answer key on page two. Preview first, with no account needed.</p>
-          <p><strong>Keep your words safe.</strong> Your draft stays in this browser tab and should survive a refresh. Closing the tab, clearing browser data, or changing devices may lose it. Save a backup before paying; the Lab cannot recover your original puzzle.</p>
+          <p><strong>Keep your words safe.</strong> Your draft is saved temporarily when browser storage is available. Closing the tab, clearing browser data, or changing devices may lose it. Save a backup before paying; the Lab cannot recover your original puzzle.</p>
           <button className={styles.secondaryButton} type="button" onClick={() => savePurchaseBackup("wordsearch", purchasePayload())}>Save purchase backup (.json)</button>
-          <button className={styles.buyButton} type="button" disabled={checkoutState === "loading"} onClick={startCheckout}>{checkoutState === "loading" ? "Opening checkout..." : "Get the printable PDF · $3"}</button>{checkoutError && <p className={styles.error}>{checkoutError}</p>}<small>Your words are used only to build this purchase. The Lab does not keep a recoverable copy.</small></div>}
+          <button className={styles.buyButton} type="button" disabled={checkoutState === "loading"} onClick={startCheckout}>{checkoutState === "loading" ? "Opening checkout..." : "Get the printable PDF · $3"}</button>{checkoutError && <p className={styles.error} role="alert">{checkoutError}</p>}<small>Your entries are sent to the Lab’s server for checkout validation and PDF generation, never to an AI service. The Lab does not keep a recoverable copy.</small></div>}
       </section>
     </div>
   </div>;

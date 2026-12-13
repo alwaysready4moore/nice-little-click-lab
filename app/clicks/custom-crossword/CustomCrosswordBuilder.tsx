@@ -12,6 +12,7 @@ import {
   type CrosswordPurchasePayload,
 } from "../../../lib/crossword/purchase";
 import { savePurchaseBackup } from "../../../lib/purchase-backup";
+import { readSessionItem, removeSessionItem, writeSessionItem } from "../../../lib/session-storage";
 import styles from "./custom-crossword.module.css";
 
 type DraftEntry = CrosswordInput;
@@ -85,7 +86,7 @@ export function CustomCrosswordBuilder() {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       try {
-        const stored = sessionStorage.getItem("nlcl-crossword:draft");
+        const stored = readSessionItem("nlcl-crossword:draft");
         if (stored) {
           const parsed = JSON.parse(stored) as Partial<CrosswordPurchasePayload> & {
             previewGenerated?: boolean;
@@ -105,10 +106,10 @@ export function CustomCrosswordBuilder() {
           }
         }
         if (new URLSearchParams(window.location.search).get("checkout") === "cancelled") {
-          setNotice("Checkout cancelled. Your crossword is still here.");
+          setNotice(stored ? "Checkout cancelled. Review your restored draft before trying again." : "Checkout cancelled. No saved draft was found in this tab.");
         }
       } catch {
-        sessionStorage.removeItem("nlcl-crossword:draft");
+        removeSessionItem("nlcl-crossword:draft");
       } finally {
         setDraftRestored(true);
       }
@@ -132,7 +133,7 @@ export function CustomCrosswordBuilder() {
   }, [draftRestored, title, dedication, entries, includeClickOnAnswerKey, result]);
 
   function clearDraft() {
-    sessionStorage.removeItem("nlcl-crossword:draft");
+    removeSessionItem("nlcl-crossword:draft");
     setTitle("A Little Puzzle About Us");
     setDedication("");
     setEntries(starterEntries.map((entry) => ({ ...entry })));
@@ -231,8 +232,10 @@ export function CustomCrosswordBuilder() {
         throw new Error(data.error || "Checkout could not start.");
       }
 
-      sessionStorage.setItem(`nlcl-crossword:${data.puzzleHash}`, JSON.stringify(payload));
-      sessionStorage.setItem("nlcl-crossword:draft", JSON.stringify(payload));
+      if (!writeSessionItem(`nlcl-crossword:${data.puzzleHash}`, JSON.stringify(payload))) {
+        throw new Error("This browser could not save your purchase details. You have not been charged. Save your backup and allow browser session storage before trying again.");
+      }
+      writeSessionItem("nlcl-crossword:draft", JSON.stringify(payload));
       window.location.assign(data.url);
     } catch (error) {
       setCheckoutState("idle");
@@ -446,7 +449,7 @@ export function CustomCrosswordBuilder() {
                 />
                 <span>Include Click on the answer-key page</span>
               </label>
-              <p className={styles.checkoutHint}>Your work is saved in this tab while you edit. Before paying, download a backup in case this browser loses your draft. The backup contains your puzzle details, so keep it private.</p>
+              <p className={styles.checkoutHint}>Your work is temporarily saved in this tab when browser storage is available. Before paying, download a backup in case this browser loses your draft. The backup contains your puzzle details, so keep it private.</p>
               {result.unplaced.length === 0 && (
                 <button
                   className={styles.secondaryButton}
@@ -468,8 +471,7 @@ export function CustomCrosswordBuilder() {
                 </button>
               </div>
               <p className={styles.checkoutHint}>
-                No AI reads your entries. The paid download needs this browser or your saved backup. At checkout, the Lab securely sends them to its server only
-                to validate the puzzle and assemble your PDF. They are not saved to a customer account,
+                No AI reads your entries. The paid download needs this browser or your saved backup. The Lab sends your entries to its server for checkout validation and PDF generation. They are not saved to a customer account,
                 so please keep the finished file somewhere safe.
               </p>
               {result.unplaced.length > 0 && (

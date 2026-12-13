@@ -117,7 +117,7 @@ export default function RootLayout({
         </a>
         <SiteHeader />
         <FreshFromLabBanner />
-        <main id="main-content">{children}</main>
+        <main id="main-content" tabIndex={-1}>{children}</main>
         <SiteFooter />
         <JsonLd data={websiteStructuredData} />
       </body>

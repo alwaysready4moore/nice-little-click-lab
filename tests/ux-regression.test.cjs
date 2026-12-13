@@ -96,3 +96,60 @@ test("portable backups use the exact canonical payload recorded in Stripe", () =
   );
   assert.equal(expectedWordSearch.words[0].id, "word-1");
 });
+
+
+const { readSessionItem, writeSessionItem, removeSessionItem } = loadTypeScript("lib/session-storage.ts");
+const { readMatchingStoredPurchase, readMatchingPurchaseBackup } = loadTypeScript("lib/purchase-backup.ts");
+const { createHash } = require("node:crypto");
+
+test("unavailable session storage does not crash the editor or receipt recovery", async () => {
+  const old = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", { configurable: true, get() { throw new Error("Storage blocked"); } });
+  try {
+    assert.equal(readSessionItem("draft"), null);
+    assert.equal(writeSessionItem("draft", "{}"), false);
+    assert.doesNotThrow(() => removeSessionItem("draft"));
+    assert.equal(await readMatchingStoredPurchase("crossword", "missing"), null);
+  } finally {
+    if (old) Object.defineProperty(globalThis, "sessionStorage", old);
+    else delete globalThis.sessionStorage;
+  }
+});
+
+test("paid receipt recovery rejects corrupt or mismatched storage and accepts a matching backup", async () => {
+  const old = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  const oldCrypto = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  const values = new Map();
+  Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  } });
+  if (!globalThis.crypto?.subtle) Object.defineProperty(globalThis, "crypto", { configurable: true, value: require("node:crypto").webcrypto });
+  try {
+    const answers = ["PEACHES", "BALTIMORE", "BEES", "BOOKSHOP", "JOSIE", "HONEY", "SUNDAY", "MUSEUM", "GARDEN", "PIZZA"];
+    for (const kind of ["crossword", "wordsearch"]) {
+      const raw = kind === "crossword"
+        ? { title: " Gift ", dedication: "", includeClickOnAnswerKey: true, entries: answers.slice(0, 8).map((answer, i) => ({ id: "x" + i, answer, clue: "Clue " + i })) }
+        : { title: " Gift ", dedication: "", includeClickOnAnswerKey: true, difficulty: "medium", theme: "classic", words: answers.map((word, i) => ({ id: "x" + i, word })) };
+      const canonical = canonicalizePurchaseBackup(kind, raw);
+      const hash = createHash("sha256").update(JSON.stringify(canonical)).digest("hex");
+      const key = "nlcl-" + kind + ":" + hash;
+      assert.equal(await readMatchingStoredPurchase(kind, hash), null);
+      writeSessionItem(key, "{broken");
+      assert.equal(await readMatchingStoredPurchase(kind, hash), null);
+      writeSessionItem(key, JSON.stringify({ ...raw, title: "Wrong gift" }));
+      assert.equal(await readMatchingStoredPurchase(kind, hash), null);
+      writeSessionItem(key, JSON.stringify(raw));
+      assert.deepEqual(await readMatchingStoredPurchase(kind, hash), canonical);
+      const file = new Blob([JSON.stringify({ format: "nice-little-click-lab-purchase-backup", version: 1, kind, payload: raw })]);
+      assert.deepEqual(await readMatchingPurchaseBackup(file, kind, hash), canonical);
+      await assert.rejects(readMatchingPurchaseBackup(file, kind, "wrong"), /does not match/);
+    }
+  } finally {
+    if (old) Object.defineProperty(globalThis, "sessionStorage", old);
+    else delete globalThis.sessionStorage;
+    if (oldCrypto) Object.defineProperty(globalThis, "crypto", oldCrypto);
+    else delete globalThis.crypto;
+  }
+});

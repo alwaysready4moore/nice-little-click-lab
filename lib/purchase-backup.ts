@@ -4,6 +4,7 @@
  */
 import { parseCrosswordPurchasePayload } from "./crossword/purchase";
 import { parseWordSearchPurchasePayload } from "./wordsearch/purchase";
+import { readSessionItem } from "./session-storage";
 
 export type PurchaseBackupKind = "crossword" | "wordsearch";
 
@@ -73,12 +74,15 @@ export async function readMatchingPurchaseBackup<T>(
     throw new Error("That backup is for another product or has an unsupported format.");
   }
 
+  return validateMatchingPurchase<T>(kind, saved.payload, paidPuzzleHash);
+}
+
+/** Apply the same validation to browser drafts and portable backups. */
+async function validateMatchingPurchase<T>(kind: PurchaseBackupKind, payload: unknown, paidPuzzleHash: string): Promise<T> {
   if (!globalThis.crypto?.subtle) {
     throw new Error("Secure backup verification is unavailable in this browser.");
   }
-  // The hash is identical to the JSON.stringify hash checked server-side when
-  // generating a paid PDF. A different draft cannot reuse a paid receipt.
-  const canonicalPayload = canonicalizePurchaseBackup(kind, saved.payload);
+  const canonicalPayload = canonicalizePurchaseBackup(kind, payload);
   if (!canonicalPayload) {
     throw new Error("This backup contains invalid puzzle details.");
   }
@@ -90,6 +94,15 @@ export async function readMatchingPurchaseBackup<T>(
   if (hash !== paidPuzzleHash) {
     throw new Error("This backup does not match the puzzle on your paid receipt.");
   }
+  return canonicalPayload as unknown as T;
+}
 
-  return saved.payload as T;
+/** A confirmed receipt must still be recoverable if storage is missing or corrupt. */
+export async function readMatchingStoredPurchase<T>(kind: PurchaseBackupKind, paidPuzzleHash: string): Promise<T | null> {
+  try {
+    const stored = readSessionItem(`nlcl-${kind}:${paidPuzzleHash}`);
+    return stored ? await validateMatchingPurchase<T>(kind, JSON.parse(stored), paidPuzzleHash) : null;
+  } catch {
+    return null;
+  }
 }
