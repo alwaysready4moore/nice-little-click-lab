@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <p className="lab-label">The tiny-print version</p>
       <h1 className="mt-4 text-5xl font-semibold tracking-[-0.04em]">Privacy</h1>
       <p className="mt-3 text-sm font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-        Last updated November 8, 2026
+        Last updated December 13, 2026
       </p>
 
       <div className="mt-8 space-y-8 text-lg leading-8 text-[var(--muted)]">
@@ -46,13 +46,26 @@ export default function PrivacyPage() {
             Some Clicks ask you to enter information to create a result. The
             personalized puzzle builders may use a title, answers, clues, word
             lists, difficulty choices, and optional gift details. A paid-puzzle
-            draft is stored temporarily in your browser using session storage so
-            it can survive the trip to Stripe Checkout and return for download.
+            draft is stored temporarily in your browser using session storage, when
+            available, so it can survive the trip to Stripe Checkout and return
+            for download. A purchase backup file contains your puzzle details,
+            not payment card information. Keep it somewhere private.
             The information is also processed by the site only when needed to
-            begin checkout, verify the purchase, and generate the PDF. Free Click
-            answers, including the meeting-test selections, stay in the current
-            browser session. None of this information is used to create a public
+            begin checkout, verify the purchase, and generate the PDF. Free Click inputs, including seating charts and gift certificate details,
+            are processed in your browser. Some tools do not save your work
+            automatically; download your project or result before leaving. None of this information is used to create a public
             profile or sent to an AI service.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-bold text-[var(--ink)]">External links and email drafts</h2>
+          <p className="mt-3">
+            Coming Eventually can prepare a tracking link or email draft. When
+            you open a tracking page or email application, relevant details
+            are shared with that service. A certificate or project file may
+            contain names, messages, or tracking details you choose to include.
+            Review those details before sharing a file or link.
           </p>
         </div>
 

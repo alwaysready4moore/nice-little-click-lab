@@ -166,6 +166,10 @@ export function SeatingChartBuilder() {
           <label className={styles.field}>Chart title<input value={project.title} maxLength={80} onChange={e => commit({ ...project, title: e.target.value })} /></label>
           <fieldset><legend>Start with a layout</legend><div className={styles.layoutCards}>{([['wedding','Wedding'],['classroom','Classroom'],['blank','Blank room']] as const).map(([key, label]) => <button type="button" key={key} onClick={() => applyTemplate(key)}><LayoutPicture kind={key} /><span>{label}</span></button>)}</div><p className={styles.hint}>Replaces the room and clears seats. Your names stay.</p></fieldset>
           <fieldset><legend>Add to the room</legend><div className={styles.addGrid}>{([['round','◯ Round table'],['rectangle','▭ Long table'],['desk','▱ Desk'],['label','＋ Room label']] as const).map(([kind,label]) => <button type="button" key={kind} disabled={project.furniture.length >= LIMITS.furniture} onClick={() => addFurniture(kind)}>{label}</button>)}</div></fieldset>
+          <label className={styles.field}>Choose an item to edit<select value={furniture?.id || ""} onChange={e => { setSelectedFurniture(e.target.value || null); }}>
+            <option value="">Choose furniture or a room label</option>
+            {project.furniture.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.label || "Untitled item"}</option>)}
+          </select></label>
           {furniture ? <fieldset><legend>Edit selected item</legend>
             <label className={styles.field}>Name<input maxLength={40} value={furniture.label} onChange={e => commit(editFurniture(project, furniture.id, { label: e.target.value }))} /></label>
             {(furniture.kind === "round" || furniture.kind === "rectangle") && <label className={styles.field}>Seats<select value={furniture.capacity} onChange={e => { commit(editFurniture(project, furniture.id, { capacity: Number(e.target.value) })); setMessage("Seat count updated. Anyone whose seat was removed is now unassigned."); }}>{Array.from({ length:11 },(_,i)=><option key={i+2}>{i+2}</option>)}</select></label>}
@@ -173,7 +177,7 @@ export function SeatingChartBuilder() {
             <label className={styles.field}>Left / right<input type="range" min={dimensions(furniture.kind).width / 2} max={ROOM.width-dimensions(furniture.kind).width/2} step="10" value={furniture.x} onChange={e => commit(editFurniture(project, furniture.id, { x: Number(e.target.value) }))} /></label>
             <label className={styles.field}>Up / down<input type="range" min={dimensions(furniture.kind).height / 2} max={ROOM.height-dimensions(furniture.kind).height/2} step="10" value={furniture.y} onChange={e => commit(editFurniture(project, furniture.id, { y: Number(e.target.value) }))} /></label>
             <button type="button" className={styles.danger} onClick={() => { commit(removeFurniture(project, furniture.id)); setSelectedFurniture(null); setMessage("Item removed. Its people are now unassigned."); }}>Remove item</button>
-          </fieldset> : <p className={styles.hint}>Select a table, desk, or label to edit it.</p>}
+          </fieldset> : <p className={styles.hint}>Choose an item above or select it on the room plan.</p>}
         </> : <>
           <label className={styles.field}>Names, one per line<textarea rows={4} value={names} onChange={e => setNames(e.target.value)} placeholder={"Alex Rivera\nJordan Lee\nMorgan Bell"} /></label>
           <button type="button" className={styles.primary} onClick={addPeople}>Add names</button>
@@ -186,7 +190,7 @@ export function SeatingChartBuilder() {
             <button type="button" className={styles.danger} onClick={()=>{commit({...project,people:project.people.filter(p=>p.id!==person.id)});setSelectedPerson(null);setMessage("Person removed. Undo can bring them back.");}}>Remove person</button>
           </fieldset>}
         </>}
-        <p className={styles.privacy}>Your names stay in this browser tab. Save a project file before leaving; there’s no automatic save.</p>
+        <p className={styles.privacy}>Your names stay in this browser tab. Save a project file before leaving; there’s no automatic save. Keep project files private if they contain personal names.</p>
       </aside>
       <section className={styles.planSection} aria-label="Room plan">
         <div className={styles.planHeading}><div><p className="lab-label">✿ Your happy gathering</p><h2>{project.title || "Untitled chart"}</h2></div><div className={styles.counts}><span><strong>{assigned}/{project.people.length}</strong> seated</span><span><strong>{capacity-assigned}</strong> empty seats</span><span><strong>{full}</strong> full tables / desks</span></div></div>
@@ -196,10 +200,10 @@ export function SeatingChartBuilder() {
           <button type="button" disabled={assigned===project.people.length} onClick={nextUnseated}>Next unseated →</button>
         </div>}
         <p className={styles.planHelp}>{person ? `Placing ${displayName(person.id)}. Tap any seat.` : "Drag furniture to arrange your room. Tap an item to edit it."} Swipe the room sideways on smaller screens.</p>
-        {project.people.length > capacity && <p className={styles.warning}>You need {project.people.length-capacity} more seats for everyone.</p>}
-        {overlaps.size > 0 && <p className={styles.warning}>Some furniture overlaps. Move the highlighted items apart before printing.</p>}
+        {project.people.length > capacity && <p className={styles.warning} role="status">You need {project.people.length-capacity} more seats for everyone.</p>}
+        {overlaps.size > 0 && <p className={styles.warning} role="status">Some furniture overlaps. Move the highlighted items apart before printing.</p>}
         <div className={styles.canvasScroll}>
-          <svg ref={svg} viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} className={styles.canvas} aria-label="Interactive seating plan. Furniture and seats can be selected with the keyboard." onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag}>
+          <svg ref={svg} viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} className={styles.canvas} role="group" aria-label="Interactive seating plan. Furniture and seats can be selected with the keyboard." onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag}>
             <title>{project.title || "Seating chart"}</title><desc>Room layout with named seats. The full names and assignments are also listed below.</desc>
             <rect width={ROOM.width} height={ROOM.height} fill="#fffdf5" />
             <g aria-hidden="true" pointerEvents="none">
@@ -215,10 +219,10 @@ export function SeatingChartBuilder() {
               const color = tableColors[furnitureIndex % tableColors.length];
               return <g key={f.id} transform={`translate(${f.x} ${f.y})`}>
                 {(active || overlaps.has(f.id)) && <rect data-editor-only="true" x={-dimensions(f.kind).width/2+2} y={-dimensions(f.kind).height/2+2} width={dimensions(f.kind).width-4} height={dimensions(f.kind).height-4} rx="20" fill="none" stroke={overlaps.has(f.id) ? "#a34624" : "#315f5b"} strokeWidth="3" strokeDasharray="7 5" />}
-                <g role="button" tabIndex={0} aria-label={`Move or edit ${f.label || "Untitled item"}`} onPointerDown={e=>startDrag(e,f.id)} onClick={()=>setSelectedFurniture(f.id)} onKeyDown={e=>{
+                <g role="button" tabIndex={0} aria-pressed={active} aria-label={`Move or edit ${f.label || "Untitled item"}`} onPointerDown={e=>startDrag(e,f.id)} onClick={()=>{setSelectedFurniture(f.id);setPanel("room");}} onKeyDown={e=>{
                   if(e.key==="Enter" || e.key===" "){e.preventDefault();setSelectedFurniture(f.id);setPanel("room");}
                   const offset=({ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]} as Record<string,number[]>)[e.key];
-                  if(offset){e.preventDefault();commit(editFurniture(project,f.id,clampPosition(f.kind,f.x+offset[0],f.y+offset[1])));}
+                  if(offset){e.preventDefault();setSelectedFurniture(f.id);const position=clampPosition(f.kind,f.x+offset[0],f.y+offset[1]);commit(editFurniture(project,f.id,position));setMessage(`${f.label || "Item"} position: ${position.x} from left, ${position.y} from top.`);}
                 }} className={styles.furniture}>
                   {f.kind==="round" ? <>
                     <ellipse cx="0" cy="5" rx="61" ry="49" fill="#39352f" opacity=".14" />

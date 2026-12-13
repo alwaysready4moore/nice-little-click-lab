@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { CrosswordPurchasePayload } from "../../../../lib/crossword/purchase";
-import { readMatchingPurchaseBackup } from "../../../../lib/purchase-backup";
+import { readMatchingPurchaseBackup, readMatchingStoredPurchase } from "../../../../lib/purchase-backup";
+import { writeSessionItem } from "../../../../lib/session-storage";
 import styles from "./success.module.css";
 
 type Status = "checking" | "ready" | "downloading" | "needs-backup" | "error";
@@ -37,15 +38,16 @@ export function CrosswordSuccess() {
           throw new Error(data.error || "Payment has not been confirmed yet.");
         }
 
-        const stored = sessionStorage.getItem(`nlcl-crossword:${data.puzzleHash}`);
+        const stored = await readMatchingStoredPurchase<CrosswordPurchasePayload>("crossword", data.puzzleHash);
         if (!cancelled) {
           setPaidPuzzleHash(data.puzzleHash);
           setDownloadError(null);
           if (!stored) {
+            setPayload(null);
             setStatus("needs-backup");
-            setMessage("Payment confirmed. This browser no longer has the puzzle details. Restore your purchase backup to download it.");
+            setMessage("Payment confirmed. This browser has no usable matching draft. Restore your purchase backup to download it. Do not pay again.");
           } else {
-            setPayload(JSON.parse(stored) as CrosswordPurchasePayload);
+            setPayload(stored);
             setStatus("ready");
             setMessage("Your printable crossword is ready.");
           }
@@ -69,10 +71,10 @@ export function CrosswordSuccess() {
         file, "crossword", paidPuzzleHash,
       );
       // The server also rechecks this data against the paid receipt on download.
-      sessionStorage.setItem(`nlcl-crossword:${paidPuzzleHash}`, JSON.stringify(restored));
+      const saved = writeSessionItem(`nlcl-crossword:${paidPuzzleHash}`, JSON.stringify(restored));
       setPayload(restored);
       setStatus("ready");
-      setMessage("Your matching backup is restored. You can download the crossword.");
+      setMessage(saved ? "Your matching backup is restored. You can download the crossword." : "Your matching backup is restored for this visit. Download now; browser storage is unavailable.");
     } catch (error) {
       setDownloadError(error instanceof Error ? error.message : "Could not open that backup.");
     }
@@ -113,8 +115,8 @@ export function CrosswordSuccess() {
 
   return (
     <section className={styles.card}>
-      <p className={styles.eyebrow}>Click No. 002 · purchase complete</p>
-      <h1>{status === "error" ? "We couldn't check that receipt." : status === "needs-backup" ? "Your purchase is confirmed." : "Your crossword is ready."}</h1>
+      <p className={styles.eyebrow}>Click No. 002 · purchase receipt</p>
+      <h1>{status === "checking" ? "Checking your receipt..." : status === "error" ? "We couldn't check that receipt." : status === "needs-backup" ? "Your purchase is confirmed." : "Your crossword is ready."}</h1>
       <p className={styles.message} role="status">{message}</p>
 
       {payload && status !== "error" && (
@@ -132,10 +134,10 @@ export function CrosswordSuccess() {
 
       {status === "needs-backup" && (
         <div className={styles.saveNotice}>
-          <p>Your purchase backup stays on your device until you choose a file here.</p>
+          <p>Choose the backup saved before checkout. It is checked in your browser and sent to the Lab only when you request the paid PDF.</p>
           <label>
             Restore from purchase backup (.json)
-            <input type="file" accept=".json,application/json" onChange={(event) => { void restoreBackup(event.target.files?.[0]); }} />
+            <input type="file" accept=".json,application/json" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; void restoreBackup(file); }} />
           </label>
         </div>
       )}
@@ -147,7 +149,7 @@ export function CrosswordSuccess() {
             {status === "downloading" ? "Assembling PDF..." : downloadError ? "Retry download" : "Download my PDF"}
           </button>
         )}
-        {status === "error" && <button type="button" onClick={() => { setStatus("checking"); setVerifyAttempt((value) => value + 1); }}>Retry receipt check</button>}
+        {status === "error" && <button type="button" onClick={() => { setStatus("checking"); setMessage("Click is checking the receipt..."); setVerifyAttempt((value) => value + 1); }}>Retry receipt check</button>}
         <Link href="/clicks/custom-crossword">Back to the crossword maker</Link>
       </div>
       {status === "error" && (

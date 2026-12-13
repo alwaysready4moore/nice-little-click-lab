@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { WordSearchPurchasePayload } from "../../../../lib/wordsearch/purchase";
 import styles from "./success.module.css";
-import { readMatchingPurchaseBackup } from "../../../../lib/purchase-backup";
+import { readMatchingPurchaseBackup, readMatchingStoredPurchase } from "../../../../lib/purchase-backup";
+import { writeSessionItem } from "../../../../lib/session-storage";
 
 const TITLE_FONT_FAMILY = "NLCL Word Search Mailman";
 const TITLE_RASTER_SCALE = 4;
@@ -120,15 +121,16 @@ export function WordSearchSuccess() {
           throw new Error(data.error || "Payment could not be verified.");
         }
 
-        const stored = sessionStorage.getItem(`nlcl-wordsearch:${data.puzzleHash}`);
+        const stored = await readMatchingStoredPurchase<WordSearchPurchasePayload>("wordsearch", data.puzzleHash);
         if (!cancelled) {
           setPaidPuzzleHash(data.puzzleHash);
           setDownloadError(null);
           if (!stored) {
+            setPayload(null);
             setStatus("needs-backup");
-            setMessage("Payment confirmed. This browser no longer has the word search details. Restore your purchase backup to download it.");
+            setMessage("Payment confirmed. This browser has no usable matching draft. Restore your purchase backup to download it. Do not pay again.");
           } else {
-            setPayload(JSON.parse(stored) as WordSearchPurchasePayload);
+            setPayload(stored);
             setStatus("ready");
             setMessage("Your printable word search is ready.");
           }
@@ -151,10 +153,10 @@ export function WordSearchSuccess() {
       const restored = await readMatchingPurchaseBackup<WordSearchPurchasePayload>(
         file, "wordsearch", paidPuzzleHash,
       );
-      sessionStorage.setItem(`nlcl-wordsearch:${paidPuzzleHash}`, JSON.stringify(restored));
+      const saved = writeSessionItem(`nlcl-wordsearch:${paidPuzzleHash}`, JSON.stringify(restored));
       setPayload(restored);
       setStatus("ready");
-      setMessage("Your matching backup is restored. You can download the word search.");
+      setMessage(saved ? "Your matching backup is restored. You can download the word search." : "Your matching backup is restored for this visit. Download now; browser storage is unavailable.");
     } catch (error) {
       setDownloadError(error instanceof Error ? error.message : "Could not open that backup.");
     }
@@ -205,8 +207,8 @@ export function WordSearchSuccess() {
 
   return (
     <section className={styles.card}>
-      <p className={styles.eyebrow}>Click No. 004 · purchase complete</p>
-      <h1>{status === "error" ? "We couldn't check that receipt." : status === "needs-backup" ? "Your purchase is confirmed." : "Your word search is ready."}</h1>
+      <p className={styles.eyebrow}>Click No. 004 · purchase receipt</p>
+      <h1>{status === "checking" ? "Checking your receipt..." : status === "error" ? "We couldn't check that receipt." : status === "needs-backup" ? "Your purchase is confirmed." : "Your word search is ready."}</h1>
       <p className={styles.message} role="status">{message}</p>
       {payload && status !== "error" && (
         <>
@@ -222,10 +224,10 @@ export function WordSearchSuccess() {
       )}
       {status === "needs-backup" && (
         <div className={styles.saveNotice}>
-          <p>Your purchase backup stays on your device until you choose a file here.</p>
+          <p>Choose the backup saved before checkout. It is checked in your browser and sent to the Lab only when you request the paid PDF.</p>
           <label>
             Restore from purchase backup (.json)
-            <input type="file" accept=".json,application/json" onChange={(event) => { void restoreBackup(event.target.files?.[0]); }} />
+            <input type="file" accept=".json,application/json" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; void restoreBackup(file); }} />
           </label>
         </div>
       )}
@@ -236,7 +238,7 @@ export function WordSearchSuccess() {
             {status === "downloading" ? "Assembling PDF..." : downloadError ? "Retry download" : "Download my PDF"}
           </button>
         )}
-        {status === "error" && <button type="button" onClick={() => { setStatus("checking"); setVerifyAttempt((value) => value + 1); }}>Retry receipt check</button>}
+        {status === "error" && <button type="button" onClick={() => { setStatus("checking"); setMessage("Click is checking the receipt..."); setVerifyAttempt((value) => value + 1); }}>Retry receipt check</button>}
         <Link href="/clicks/custom-word-search">Back to the word search maker</Link>
       </div>
       {status === "error" && <p className={styles.help}>Keep your Stripe receipt. Contact the Lab with the receipt reference if payment went through.</p>}
