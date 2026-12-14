@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ProductPreview } from "@/components/clicks/ProductPreview";
 import { clickCollections } from "@/data/click-collections";
 import { WorkshopArt } from "@/components/site/WorkshopArt";
+import { workshopShelfDesign } from "@/data/workshop-shelves";
 import styles from "./workshop.module.css";
 
 export const metadata: Metadata = {
@@ -29,13 +30,6 @@ export const metadata: Metadata = {
       "Free browser tools, tiny games, and personalized digital gifts for oddly specific moments.",
     images: ["/images/social/nice-little-click-lab-og.png"],
   },
-};
-
-const shelfStyle: Record<string, { art: "gift" | "work" | "plan" | "season"; heading: string; note: string }> = {
-  "little-gifts": { art: "gift", heading: "The gift shelf", note: "For someone who deserves a little extra thought." },
-  workday: { art: "work", heading: "Workday survival", note: "For when the calendar gets ideas above its station." },
-  planning: { art: "plan", heading: "The planning desk", note: "A place for all those little details." },
-  occasions: { art: "season", heading: "Oddly specific occasions", note: "For the things that only come up sometimes." },
 };
 
 export default function HomePage() {
@@ -81,7 +75,7 @@ export default function HomePage() {
         </div>
         <div className={styles.shelfGrid}>
           {liveShelves.map(shelf => {
-            const design = shelfStyle[shelf.id] ?? { art: "plan" as const, heading: shelf.name, note: shelf.description };
+            const design = workshopShelfDesign(shelf);
             return (
               <article key={shelf.id} className={`${styles.shelf} ${styles[design.art]}`}>
                 <div className={styles.shelfTop}>

@@ -1,0 +1,58 @@
+.page{width:100%;max-width:1180px;margin:auto;padding:clamp(1.5rem,4vw,3.5rem) clamp(1rem,4vw,2rem) 4rem}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.42fr);gap:clamp(1rem,4vw,3rem);align-items:center;padding:clamp(1rem,3vw,2rem) 0 1.5rem}
+.introCopy{min-width:0}
+.intro h1,.aboutIntro h1{font-size:clamp(2.5rem,6vw,4.8rem);line-height:1.02;letter-spacing:-.055em;font-weight:850;margin:.8rem 0 1rem;overflow-wrap:break-word}
+.introCopy>p:not(:first-child){max-width:44rem;color:#51483d;line-height:1.65}
+.introArt{background:#faf0dc;border:1px solid #c9b38e;border-radius:.8rem;padding:1rem;min-width:0}
+.introArt svg{width:100%;height:auto;max-height:210px}
+.introArt p{font-family:var(--font-handwritten);font-size:1.12rem;text-align:center;color:#64553e;margin-top:.4rem}
+.shelfNav{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 2rem}
+.shelfNav a{min-height:44px;display:inline-flex;align-items:center;padding:.6rem .9rem;border:1px solid #d2bc98;background:#fffaf1;border-radius:.5rem;font-weight:700;color:#315f5b;font-size:.9rem}
+.shelfNav a:hover{background:#f5e2d7}
+.shelfSection{--shelf-ink:#54483e;--shelf-line:#cfad9c;--shelf-bg:#f5e2d7;padding:clamp(.75rem,2vw,1.5rem);border:1px solid var(--shelf-line);border-radius:1rem;background:var(--shelf-bg);scroll-margin-top:8rem;min-width:0}
+.work{--shelf-ink:#385763;--shelf-line:#aec5c7;--shelf-bg:#e2eeed}
+.plan{--shelf-ink:#43583e;--shelf-line:#bac7a6;--shelf-bg:#e9eddb}
+.season{--shelf-ink:#78512c;--shelf-line:#d5b689;--shelf-bg:#f7e5c8}
+.shelfHeader{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,140px);align-items:center;gap:.7rem;padding:.1rem .3rem 1rem}
+.shelfHeader h2{font-size:clamp(1.55rem,3.6vw,2.4rem);font-weight:800;line-height:1.12;letter-spacing:-.04em;margin:.4rem 0;color:var(--shelf-ink)}
+.shelfHeader p{line-height:1.55;color:var(--shelf-ink)}
+.shelfHeader svg{width:100%;height:auto}
+.shelfProducts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.shelfProducts article{background:#fffdf6;border-color:var(--shelf-line);box-shadow:none;padding:clamp(.85rem,2vw,1.4rem);border-radius:.7rem;min-width:0}
+.shelfProducts article>div:last-child{height:100%;display:flex;flex-direction:column}
+.shelfProducts article h3{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.08;overflow-wrap:anywhere}
+.shelfProducts article a{max-width:100%;white-space:normal;text-align:center}
+.shelfProducts article:only-child{max-width:37rem}
+.aboutIntro{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.45fr);align-items:center;gap:clamp(1rem,4vw,3rem)}
+.portrait{background:#faf0dc;border:1px solid #c9b38e;padding:1rem;border-radius:1rem;position:relative;max-width:330px;margin:auto;text-align:center}
+.portrait img{width:100%;height:auto;border-radius:.4rem}
+.portrait figcaption{font-family:var(--font-handwritten);font-size:1.25rem;color:#315f5b;margin-top:.6rem}
+.paperCard{background:#fffaf0;border:1px solid #d2bc98;border-radius:.8rem;padding:clamp(1rem,3vw,2rem)}
+.paperCard h2{line-height:1.1}
+.checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;background:#e9eddb;border:1px solid #bac7a6;border-radius:.8rem;overflow:hidden}
+.checklist>div{border-bottom:1px dashed #bac7a6;padding:1rem;display:flex;gap:.6rem;align-items:flex-start}
+.checklist>div:nth-child(odd){border-right:1px dashed #bac7a6}
+.checklist>div:nth-last-child(-n+2){border-bottom:0}
+.checklist>div>span{color:#43583e;font-weight:800}
+.guideShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1rem}
+.guideCard{--guide-color:#f5e2d7;--guide-line:#cfad9c;background:var(--guide-color);border:1px solid var(--guide-line);border-radius:.8rem;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.guideCard:nth-child(2){--guide-color:#e2eeed;--guide-line:#aec5c7}
+.guideCard:nth-child(3){--guide-color:#e9eddb;--guide-line:#bac7a6}
+.guideArt{padding:.65rem;display:flex;align-items:center;justify-content:center}
+.guideArt svg{max-width:145px;height:auto;width:100%}
+.guideBody{flex:1;display:flex;flex-direction:column;padding:1.1rem;background:#fffaf2;border-top:1px solid var(--guide-line);gap:.8rem}
+.guideBody h2{font-size:clamp(1.3rem,2.5vw,1.65rem);line-height:1.2;letter-spacing:-.03em;font-weight:800;overflow-wrap:anywhere}
+.guideBody p{color:#51483d;line-height:1.6}
+.guideBody a:last-child{margin-top:auto;min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:#315f5b;text-decoration:underline;text-underline-offset:3px}
+.letter{background:#fff9eb;border:1px solid #d2bc98;border-radius:.8rem;padding:clamp(1rem,3vw,2rem);position:relative}
+.letter:before{content:"";position:absolute;top:0;left:1rem;right:1rem;height:5px;border-radius:0 0 2px 2px;background:repeating-linear-gradient(120deg,#b96a63 0 16px,#fff9eb 16px 25px,#6fa7a3 25px 41px,#fff9eb 41px 50px)}
+.contactCard{display:flex;flex-direction:column;background:#f5e2d7;border:1px solid #cfad9c;border-radius:.75rem;padding:1.2rem;min-width:0}
+.contactCard:nth-child(2){background:#e2eeed;border-color:#aec5c7}
+.contactCard:nth-child(3){background:#e9eddb;border-color:#bac7a6}
+.contactCard a{display:inline-flex;min-height:44px;align-items:center}
+.footerSign{display:flex;align-items:center;gap:.9rem;min-width:0}
+.footerSign img{width:70px;height:auto;flex-shrink:0}
+.footerSign>div{min-width:0}
+@media(max-width:760px){.intro,.aboutIntro{grid-template-columns:1fr}.introArt{max-width:280px;width:100%;margin:auto}.portrait{max-width:230px}.guideShelf{grid-template-columns:1fr}.guideCard{display:grid;grid-template-columns:minmax(80px,.3fr) minmax(0,1fr)}.guideBody{border-top:0;border-left:1px solid var(--guide-line)}}
+@media(max-width:580px){.shelfProducts,.checklist{grid-template-columns:1fr}.checklist>div:nth-child(odd){border-right:0}.checklist>div:nth-last-child(2){border-bottom:1px dashed #bac7a6}.shelfHeader{grid-template-columns:minmax(0,1fr) minmax(65px,27%)}.guideCard{display:flex}.guideBody{border-left:0;border-top:1px solid var(--guide-line)}.footerSign img{width:52px}}
+@media print{.introArt,.portrait,.guideArt,.shelfHeader svg,.footerSign img{display:none}.intro,.aboutIntro,.guideCard{display:block}.shelfSection,.paperCard,.guideCard,.letter{box-shadow:none;break-inside:avoid}.shelfProducts article{break-inside:avoid}.shelfProducts figure{display:block!important}}
