@@ -45,7 +45,7 @@
 .guideBody p{color:#51483d;line-height:1.6}
 .guideBody a:last-child{margin-top:auto;min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:#315f5b;text-decoration:underline;text-underline-offset:3px}
 .letter{background:#fff9eb;border:1px solid #d2bc98;border-radius:.8rem;padding:clamp(1rem,3vw,2rem);position:relative}
-.letter:before{content:"";display:block;height:5px;margin:-.25rem 0 1rem;border-radius:2px;background:repeating-linear-gradient(120deg,#b96a63 0 16px,#fff9eb 16px 25px,#6fa7a3 25px 41px,#fff9eb 41px 50px)}
+.letter:before{content:"";position:absolute;top:0;left:1rem;right:1rem;height:5px;border-radius:0 0 2px 2px;background:repeating-linear-gradient(120deg,#b96a63 0 16px,#fff9eb 16px 25px,#6fa7a3 25px 41px,#fff9eb 41px 50px)}
 .contactCard{display:flex;flex-direction:column;background:#f5e2d7;border:1px solid #cfad9c;border-radius:.75rem;padding:1.2rem;min-width:0}
 .contactCard:nth-child(2){background:#e2eeed;border-color:#aec5c7}
 .contactCard:nth-child(3){background:#e9eddb;border-color:#bac7a6}
