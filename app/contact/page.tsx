@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import styles from "@/components/site/workshop-interior.module.css";
 
 const contactEmail = "hello@nicelittleclick.com";
 
@@ -38,11 +39,11 @@ function emailHref(subject: string) {
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
-      <section className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+    <div className={styles.page}>
+      <section className={`${styles.letter} grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center`}>
         <div>
           <p className="lab-label">The lab hatch</p>
-          <h1 className="lab-heading mt-4 text-[clamp(3.8rem,9vw,7rem)]">
+          <h1 className="lab-heading mt-4 text-[clamp(2.5rem,6vw,4.8rem)]">
             Send a note to the workbench.
           </h1>
           <p className="mt-7 max-w-2xl text-lg leading-8 text-[var(--muted)]">
@@ -65,7 +66,7 @@ export default function ContactPage() {
         </div>
 
         <div className="space-y-6">
-          <div className="relative mx-auto aspect-square w-full max-w-sm" aria-hidden="true">
+          <div className="relative mx-auto aspect-square w-full max-w-[180px]" aria-hidden="true">
             <Image
               src="/images/click/click-writing.webp"
               alt=""
@@ -76,7 +77,7 @@ export default function ContactPage() {
             />
           </div>
 
-          <aside className="lab-card p-6 sm:p-8" aria-label="Contact details">
+          <aside className={styles.paperCard} aria-label="Contact details">
             <p className="lab-label">Direct line</p>
             <a
               className="mt-4 block break-words text-xl font-bold text-[var(--foreground)] underline decoration-[var(--accent)] decoration-2 underline-offset-4 transition hover:text-[var(--accent-strong)]"
@@ -95,7 +96,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="lab-card mt-16 p-7 sm:p-9">
+      <section className={`${styles.paperCard} mt-10`}>
         <p className="lab-label">A note about AI & privacy</p>
         <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
           Built with AI help. Your Clicks are not.
@@ -108,9 +109,7 @@ export default function ContactPage() {
           </p>
           <p>
             Nice Little Click Lab does not keep a retrievable library of your
-            finished purchases. Puzzle details stay in your browser for the
-            checkout and download flow, and the finished PDF is created for you
-            when you download it. <strong className="text-[var(--foreground)]">Save your file somewhere safe</strong>: if it is lost,
+            finished purchases. Puzzle details are held temporarily in your browser when storage is available and are sent to our server for checkout validation and PDF generation. The finished PDF is created when you download it. <strong className="text-[var(--foreground)]">Save your file somewhere safe</strong>: if it is lost,
             we may be able to verify the payment, but we cannot recreate the
             original personalized puzzle without the information you entered.
           </p>
@@ -125,7 +124,7 @@ export default function ContactPage() {
 
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {reasons.map((reason) => (
-            <article className="lab-panel flex h-full flex-col p-6" key={reason.title}>
+            <article className={styles.contactCard} key={reason.title}>
               <h3 className="text-xl font-bold">{reason.title}</h3>
               <p className="mt-3 flex-1 leading-7 text-[var(--muted)]">
                 {reason.description}

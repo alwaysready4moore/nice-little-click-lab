@@ -1,5 +1,13 @@
 # Nice Little Click Lab Changelog
 
+## 2026-12-13: The Little Workshop
+
+- Reimagined the homepage as a small illustrated workshop using existing mascot assets and original lightweight SVGs.
+- Extended collection palettes, illustrated headings and paper treatments to the catalog, About, Guides and Contact pages.
+- Shared shelf design metadata between the homepage and catalog; retained existing product routes, metadata, guides and functionality.
+- Added a subtle studio sign-off and corrected contact-page purchase-data wording.
+- No new images, external services or dependencies.
+
 ## 2026-12-13 — The Little Discovery & Frontend Polish Update
 
 - Released Click No. 009, Coming Eventually, a free late-gift certificate maker.

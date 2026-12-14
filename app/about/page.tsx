@@ -5,6 +5,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbStructuredData, organizationId } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { clicks } from "@/data/clicks";
+import { WorkshopArt } from "@/components/site/WorkshopArt";
+import styles from "@/components/site/workshop-interior.module.css";
 
 export const metadata: Metadata = {
   title: "About the Lab",
@@ -61,11 +63,12 @@ export default function AboutPage() {
   return (
     <>
       <JsonLd data={aboutStructuredData} />
-      <div className="mx-auto max-w-6xl px-6 pb-24 pt-16 sm:pt-20">
-      <section className="max-w-4xl">
+      <div className={styles.page}>
+      <section className={styles.aboutIntro}>
+        <div>
         <p className="lab-label">About the Lab</p>
 
-        <h1 className="lab-heading mt-4 text-[clamp(3.8rem,9vw,7.5rem)]">
+        <h1>
           Small ideas, properly made.
         </h1>
 
@@ -79,10 +82,17 @@ export default function AboutPage() {
           specific moments. Some Clicks solve small annoyances. Some make
           thoughtful gifts. Some simply began with, “Someone should make that.”
         </p>
+        </div>
+        <figure className={styles.portrait}>
+          <Image src="/images/click/Click-Profile.webp" alt="Click, the Lab’s resident tinkerer" width={560} height={560} sizes="(max-width: 760px) 230px, 330px" priority />
+          <figcaption>Click, head of quality control.</figcaption>
+          <Link href="#meet-click" className="inline-flex min-h-11 items-center text-sm font-bold text-[var(--accent-strong)] underline underline-offset-4">Meet Click below</Link>
+        </figure>
       </section>
 
       <section className="mt-14 grid gap-6 md:grid-cols-2">
-        <article className="lab-card p-7 sm:p-9">
+        <article className={styles.paperCard}>
+          <div className="float-right ml-3 w-24 sm:w-32" aria-hidden="true"><WorkshopArt kind="gift" /></div>
           <p className="lab-label">What we make</p>
           <h2 className="lab-heading mt-3 text-4xl sm:text-5xl">
             Good little things for the internet.
@@ -94,7 +104,8 @@ export default function AboutPage() {
           </p>
         </article>
 
-        <article className="lab-card p-7 sm:p-9">
+        <article className={styles.paperCard}>
+          <div className="float-right ml-3 w-24 sm:w-32" aria-hidden="true"><WorkshopArt kind="plan" /></div>
           <p className="lab-label">Why the Lab exists</p>
           <h2 className="lab-heading mt-3 text-4xl sm:text-5xl">
             Tiny ideas deserve a proper finish.
@@ -120,10 +131,10 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="lab-card grid gap-0 overflow-hidden sm:grid-cols-2">
+        <div className={styles.checklist}>
           {clickPrinciples.map((principle, index) => (
             <div
-              className="flex min-h-28 items-start gap-4 border-b border-[var(--border)] p-6 sm:[&:nth-child(odd)]:border-r sm:[&:nth-last-child(-n+2)]:border-b-0"
+              className="min-h-20"
               key={principle}
             >
               <span className="font-display text-2xl text-[var(--accent-strong)]">
@@ -150,7 +161,7 @@ export default function AboutPage() {
 
         <div className="mt-7 grid gap-6 md:grid-cols-2">
           {latest && (
-            <article className="lab-card p-7 sm:p-8">
+            <article className={styles.paperCard}>
               <p className="click-number">Fresh from the Lab · Click No. {String(latest.number).padStart(3, "0")}</p>
               <h3 className="lab-heading mt-5 text-4xl">{latest.name}</h3>
               <p className="mt-4 leading-7 text-[var(--muted)]">{latest.shortDescription}</p>
@@ -163,7 +174,7 @@ export default function AboutPage() {
             </article>
           )}
 
-          <article className="lab-card p-7 sm:p-8">
+          <article className={styles.paperCard}>
             <p className="click-number">From the gift shelf</p>
             <h3 className="lab-heading mt-5 text-4xl">
               Custom Word Search Gift
@@ -181,7 +192,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="lab-card mt-16 p-7 sm:p-9">
+      <section className={`${styles.paperCard} mt-12`}>
         <p className="lab-label">A small studio with a real home</p>
         <h2 className="lab-heading mt-3 text-4xl sm:text-5xl">
           Part of Moore Family Print Shop LLC.
@@ -196,7 +207,7 @@ export default function AboutPage() {
 
       <section
         id="meet-click"
-        className="lab-card relative mt-16 overflow-hidden p-7 sm:p-10"
+        className={`${styles.paperCard} relative mt-12 scroll-mt-28 overflow-hidden`}
       >
         <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[var(--accent-soft)] opacity-60" />
         <div className="relative grid gap-8 lg:grid-cols-[1fr_18rem] lg:items-center">
@@ -218,10 +229,10 @@ export default function AboutPage() {
 
           <div className="mx-auto w-full max-w-[18rem] rounded-[1.5rem] border border-[var(--border)] bg-white/55 p-5 shadow-[0_20px_45px_rgba(75,50,20,0.12)]">
             <Image
-              src="/images/click/Click-Profile.webp"
-              alt="Click, the black Labrador lab assistant"
-              width={560}
-              height={560}
+              src="/images/click/click-writing.webp"
+              alt="Click working on his notes"
+              width={260}
+              height={200}
               className="h-auto w-full"
             />
           </div>

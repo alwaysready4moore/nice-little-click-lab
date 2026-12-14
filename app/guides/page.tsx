@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { WorkshopPageIntro } from "@/components/site/WorkshopPageIntro";
+import { WorkshopArt } from "@/components/site/WorkshopArt";
+import styles from "@/components/site/workshop-interior.module.css";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   formatGuideDate,
@@ -76,7 +79,7 @@ export default function GuidesIndexPage() {
   return (
     <>
       <JsonLd data={structuredData} />
-      <div className="mx-auto max-w-6xl px-6 pb-24 pt-16 sm:pt-20">
+      <div className={styles.page}>
         <nav aria-label="Breadcrumb" className="text-sm text-[var(--muted)]">
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <li>
@@ -89,44 +92,25 @@ export default function GuidesIndexPage() {
           </ol>
         </nav>
 
-        <p className="lab-label mt-8">From the workbench</p>
-        <h1 className="lab-heading mt-3 max-w-4xl text-[clamp(3rem,7vw,5.6rem)]">
-          Guides for the oddly specific parts.
-        </h1>
-        <p className="font-handwritten mt-4 max-w-2xl text-3xl leading-tight text-[var(--accent-strong)]">
-          The shelf is small. The advice can be, too.
-        </p>
-        <p className="mt-6 max-w-3xl text-lg leading-8 text-[var(--muted)]">
-          {siteConfig.name} is the digital studio of {siteConfig.operator}. A
-          Click does one job. A guide on this page explains the occasion around
-          that job: what to decide before you open the tool, which limits are
-          real, and when a different Click is the better next step. Prices
-          below are the ones on the Clicks themselves. Updated{" "}
-          <time dateTime={guidesUpdatedAt}>{formatGuideDate(guidesUpdatedAt)}</time>.
-        </p>
+        <WorkshopPageIntro label="CLICK’S LITTLE REFERENCE LIBRARY" title="Guides for the oddly specific parts." art="plan" note="Notes worth keeping.">
+          <p className="text-lg">A few practical notes for the moments around our Clicks: what to decide first, what to bring, and which little tool to open.</p>
+          <p className="mt-3 text-sm">{siteConfig.name} · {siteConfig.operator}. Updated <time dateTime={guidesUpdatedAt}>{formatGuideDate(guidesUpdatedAt)}</time>.</p>
+        </WorkshopPageIntro>
 
-        <div className="mt-12 grid gap-6">
-          {guides.map((guide) => (
-            <article key={guide.slug} className="lab-card p-7 sm:p-8">
-              <h2 className="text-3xl font-black tracking-[-0.04em] sm:text-4xl">
-                <Link href={guidePath(guide.slug)} className="underline decoration-1 underline-offset-4">
-                  {guide.title}
-                </Link>
-              </h2>
-              <p className="mt-4 max-w-3xl text-lg leading-8 text-[var(--muted)]">
-                {guide.summary}
-              </p>
-              <Link
-                href={guidePath(guide.slug)}
-                className="mt-5 inline-flex font-bold text-[var(--accent-strong)] underline decoration-1 underline-offset-4"
-              >
-                Read the guide
-              </Link>
+        <div className={styles.guideShelf}>
+          {guides.map(guide => (
+            <article key={guide.slug} className={styles.guideCard}>
+              <div className={styles.guideArt}><WorkshopArt kind={guide.slug === "personalized-gifts-under-5" ? "gift" : "plan"} /></div>
+              <div className={styles.guideBody}>
+                <h2><Link href={guidePath(guide.slug)}>{guide.title}</Link></h2>
+                <p>{guide.summary}</p>
+                <Link href={guidePath(guide.slug)}>Open this guide →</Link>
+              </div>
             </article>
           ))}
         </div>
 
-        <section className="mt-16 max-w-3xl" aria-labelledby="which-guide">
+        <section className={`${styles.paperCard} mt-10`} aria-labelledby="which-guide">
           <h2 id="which-guide" className="text-3xl font-black tracking-[-0.04em]">
             Which note to open
           </h2>
@@ -179,7 +163,7 @@ export default function GuidesIndexPage() {
           </p>
         </section>
 
-        <section className="mt-16 max-w-3xl" aria-labelledby="bring-with-you">
+        <section className={`${styles.paperCard} mt-6`} aria-labelledby="bring-with-you">
           <h2 id="bring-with-you" className="text-3xl font-black tracking-[-0.04em]">
             What to have in front of you
           </h2>
@@ -211,7 +195,7 @@ export default function GuidesIndexPage() {
           </p>
         </section>
 
-        <section className="mt-16 max-w-3xl" aria-labelledby="shared-habits">
+        <section className={`${styles.paperCard} mt-6`} aria-labelledby="shared-habits">
           <h2 id="shared-habits" className="text-3xl font-black tracking-[-0.04em]">
             Habits the Clicks share
           </h2>
