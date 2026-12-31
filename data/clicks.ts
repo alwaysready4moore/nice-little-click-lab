@@ -27,7 +27,7 @@ export const clicks: Click[] = [
     purchaseMode: "free",
     deliveryMode: "onsite",
     featured: true,
-    updatedAt: "2026-08-17",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "custom-crossword",
@@ -41,7 +41,7 @@ export const clicks: Click[] = [
     purchaseMode: "stripe",
     deliveryMode: "download",
     featured: true,
-    updatedAt: "2026-08-17",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "please-advise",
@@ -56,7 +56,7 @@ export const clicks: Click[] = [
     purchaseMode: "free",
     deliveryMode: "onsite",
     featured: true,
-    updatedAt: "2026-08-17",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "custom-word-search",
@@ -71,8 +71,7 @@ export const clicks: Click[] = [
     purchaseMode: "stripe",
     deliveryMode: "download",
     featured: true,
-    badge: "NEW GIFT",
-    updatedAt: "2026-08-17",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "should-have-been-an-email",
@@ -87,7 +86,7 @@ export const clicks: Click[] = [
     purchaseMode: "free",
     deliveryMode: "onsite",
     featured: true,
-    updatedAt: "2026-08-17",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "halloween-candy-calculator",
@@ -103,7 +102,7 @@ export const clicks: Click[] = [
     deliveryMode: "onsite",
     featured: true,
     badge: "SEASONAL",
-    updatedAt: "2026-10-06",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "gift-budget-splitter",
@@ -118,7 +117,7 @@ export const clicks: Click[] = [
     purchaseMode: "free",
     deliveryMode: "onsite",
     featured: true,
-    updatedAt: "2026-10-13",
+    updatedAt: "2026-12-13",
   },
   {
     slug: "take-your-seat",
@@ -133,7 +132,21 @@ export const clicks: Click[] = [
     purchaseMode: "free",
     deliveryMode: "onsite",
     featured: true,
+    updatedAt: "2026-12-13",
+  },
+  {
+    slug: "coming-eventually",
+    category: "gift",
+    number: 9,
+    name: "Coming Eventually",
+    actionLabel: "Make a gift certificate",
+    shortDescription: "Make a printable gift IOU for a present that will arrive late. Include a message or tracking link.",
+    status: "live",
+    priceLabel: "Free",
+    purchaseMode: "free",
+    deliveryMode: "download",
+    featured: true,
     badge: "NEW",
-    updatedAt: "2026-10-23",
+    updatedAt: "2026-12-13",
   },
 ];

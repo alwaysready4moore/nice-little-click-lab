@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { clickCollections } from "@/data/click-collections";
 import { ClickCard } from "@/components/clicks/ClickCard";
+import { WorkshopPageIntro } from "@/components/site/WorkshopPageIntro";
+import { WorkshopArt } from "@/components/site/WorkshopArt";
+import { workshopShelfDesign } from "@/data/workshop-shelves";
+import styles from "@/components/site/workshop-interior.module.css";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { clicks, type Click } from "@/data/clicks";
+import { clicks } from "@/data/clicks";
 import {
   absoluteUrl,
   breadcrumbStructuredData,
@@ -45,7 +51,7 @@ function clickStructuredItem(click: (typeof clicks)[number]) {
           ? "GameApplication"
           : click.slug === "halloween-candy-calculator" ||
               click.slug === "gift-budget-splitter" ||
-              click.slug === "take-your-seat"
+              click.slug === "take-your-seat" || click.slug === "coming-eventually"
             ? "LifestyleApplication"
             : "BusinessApplication",
       operatingSystem: "Web",
@@ -85,6 +91,8 @@ function clickStructuredItem(click: (typeof clicks)[number]) {
   };
 }
 
+const catalogClicks = clickCollections.flatMap((shelf) => shelf.items);
+
 const clickListStructuredData = {
   "@context": "https://schema.org",
   "@graph": [
@@ -93,8 +101,8 @@ const clickListStructuredData = {
       name: "Nice Little Click Lab products",
       description:
         "The current catalog of small web tools, games, and personalized digital gifts from Nice Little Click Lab.",
-      numberOfItems: clicks.length,
-      itemListElement: clicks.map((click, index) => ({
+      numberOfItems: catalogClicks.length,
+      itemListElement: catalogClicks.map((click, index) => ({
         "@type": "ListItem",
         position: index + 1,
         item: clickStructuredItem(click),
@@ -107,75 +115,38 @@ const clickListStructuredData = {
   ],
 };
 
-const catalogSections: {
-  id: string;
-  category: Click["category"];
-  heading: string;
-  description: string;
-}[] = [
-  {
-    id: "personal",
-    category: "gift",
-    heading: "Make something personal.",
-    description: "For favorite people, meaningful memories, and getting everyone seated.",
-  },
-  {
-    id: "workday",
-    category: "workday",
-    heading: "Survive the workday.",
-    description: "Office nonsense, gently handled.",
-  },
-  {
-    id: "planning",
-    category: "planning",
-    heading: "Plan a little something.",
-    description: "Small calculations for oddly specific occasions.",
-  },
-];
-
 export default function ClicksPage() {
   return (
     <>
       <JsonLd data={clickListStructuredData} />
-      <section className="mx-auto max-w-6xl px-6 py-12">
-        <p className="lab-label">From the Lab</p>
-
-        <h1 className="lab-heading mt-3 text-5xl sm:text-7xl">All the Clicks.</h1>
-
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--muted)]">
-          Browse free browser tools, tiny games, and personalized digital gifts.
-          Pick something useful, make something personal, or play for a minute.
-        </p>
-
-        <p className="font-handwritten mt-4 text-xl text-[var(--accent-strong)]">
-          The shelf is small on purpose. Good things are being made.
-        </p>
-
-        <div className="mt-12 space-y-14">
-          {catalogSections.map((section) => (
-            <section key={section.id} aria-labelledby={`section-${section.id}`}>
-              <div className="mb-6">
-                <h2
-                  id={`section-${section.id}`}
-                  className="lab-heading text-3xl sm:text-4xl"
-                >
-                  {section.heading}
-                </h2>
-                <p className="mt-2 max-w-xl leading-7 text-[var(--muted)]">
-                  {section.description}
-                </p>
-              </div>
-              <div className="grid gap-6 md:grid-cols-2">
-                {clicks
-                  .filter((click) => click.category === section.category)
-                  .map((click) => (
-                    <ClickCard key={click.slug} click={click} />
-                  ))}
-              </div>
-            </section>
-          ))}
+      <div className={styles.page}>
+        <WorkshopPageIntro label="THE WORKSHOP COLLECTION" title="All the Clicks." art="desk" note="Take a little look around.">
+          <p className="text-lg">Pick something useful, make something personal, or play for a minute. Everything has its own little place on the workbench.</p>
+        </WorkshopPageIntro>
+        <nav aria-label="Click collections" className={styles.shelfNav}>
+          {clickCollections.map(shelf => <Link key={shelf.id} href={`#${shelf.id}`}>{workshopShelfDesign(shelf).heading}</Link>)}
+        </nav>
+        <div className="space-y-8">
+          {clickCollections.map(shelf => {
+            const design = workshopShelfDesign(shelf);
+            return (
+              <section key={shelf.id} id={shelf.id} aria-labelledby={`${shelf.id}-heading`} className={`${styles.shelfSection} ${styles[design.art] ?? ""}`}>
+                <header className={styles.shelfHeader}>
+                  <div>
+                    <p className="lab-label">{shelf.motif}</p>
+                    <h2 id={`${shelf.id}-heading`}>{shelf.name}</h2>
+                    <p>{shelf.description}</p>
+                  </div>
+                  <WorkshopArt kind={design.art} />
+                </header>
+                <div className={styles.shelfProducts}>
+                  {shelf.items.map(click => <ClickCard key={click.slug} click={click} headingLevel={3} />)}
+                </div>
+              </section>
+            );
+          })}
         </div>
-      </section>
+      </div>
     </>
   );
 }

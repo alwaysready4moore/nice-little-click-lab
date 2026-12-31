@@ -5,9 +5,11 @@ import type { Click } from "@/data/clicks";
 type ClickCardProps = {
   click: Click;
   featured?: boolean;
+  headingLevel?: 2 | 3;
 };
 
-export function ClickCard({ click, featured = false }: ClickCardProps) {
+export function ClickCard({ click, featured = false, headingLevel = 2 }: ClickCardProps) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   const href = `/clicks/${click.slug}`;
   const isLive = click.status === "live";
 
@@ -51,14 +53,14 @@ export function ClickCard({ click, featured = false }: ClickCardProps) {
           }
         >
           <div>
-            <h2
+            <Heading
               className={[
                 "lab-heading",
                 featured ? "text-5xl sm:text-6xl" : "text-4xl",
               ].join(" ")}
             >
               {click.name}
-            </h2>
+            </Heading>
 
             <p
               className={[

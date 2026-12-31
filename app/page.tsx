@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ProductPreview } from "@/components/clicks/ProductPreview";
+import { clickCollections } from "@/data/click-collections";
+import { WorkshopArt } from "@/components/site/WorkshopArt";
+import { workshopShelfDesign } from "@/data/workshop-shelves";
+import styles from "./workshop.module.css";
 
 export const metadata: Metadata = {
   title: {
@@ -9,7 +13,7 @@ export const metadata: Metadata = {
       "Tiny Web Tools, Games, and Personalized Gifts | Nice Little Click Lab",
   },
   description:
-    "Make a custom seating chart, try free browser tools and games, or create a personalized puzzle gift.",
+    "Make a free late gift certificate, arrange a seating chart, try free browser tools and games, or create a personalized puzzle gift.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Tiny Web Tools, Games, and Personalized Gifts",
@@ -29,146 +33,102 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
+  const liveShelves = clickCollections.map(shelf => ({ ...shelf, items: shelf.items.filter(click => click.status === "live") })).filter(shelf => shelf.items.length);
   return (
-    <>
-      <section className="mx-auto grid max-w-6xl gap-9 px-6 pb-12 pt-9 lg:grid-cols-[0.88fr_1.12fr] lg:items-center lg:pb-14 lg:pt-12">
-        <div>
+    <div className={styles.workshop}>
+      <section className={styles.hero} aria-labelledby="workshop-title">
+        <div className={styles.intro}>
           <p className="lab-label">GOOD LITTLE THINGS FOR THE INTERNET</p>
-          <h1 className="mt-6 max-w-2xl text-[clamp(2.65rem,4.5vw,4.4rem)] font-black leading-[0.88] tracking-[-0.065em]">
-            Tiny web tools for{" "}
-            <span className="hero-script lab-script block pt-3 font-normal">
-              oddly specific moments.
-            </span>
-          </h1>
-          <p className="mt-5 max-w-xl text-lg leading-8 text-[var(--muted)]">
-            Nice Little Click Lab makes small, useful tools, games, and gifts
-            that do one thing well. No account. No clutter. Just something
-            delightful that works.
-          </p>
-          <div className="mt-6">
-            <Link
-              href="/clicks"
-              className="inline-flex min-h-11 items-center font-bold text-[var(--accent-strong)] underline decoration-1 underline-offset-4 hover:decoration-2 focus-visible:rounded"
-            >
-              Explore all the Clicks →
-            </Link>
+          <h1 id="workshop-title">Tiny web tools for <span className="font-display">oddly specific moments.</span></h1>
+          <p className={styles.introCopy}>Make something for someone. Sort out a little problem. Take a very necessary break from your inbox.</p>
+          <p className={styles.introNote}>No accounts. Just good little things that work.</p>
+          <div className={styles.actions}>
+            <a className="lab-button lab-button-primary" href="#workshop-shelves">Explore the workshop</a>
+            <Link className="lab-button lab-button-secondary" href="/clicks">Browse all Clicks</Link>
           </div>
         </div>
-
-        <div className="relative lg:pl-6">
-          <div className="folder-stack" aria-hidden="true" />
-          <article className="paper-grid relative z-10 overflow-hidden rounded-[1.15rem] border border-[var(--border-strong)] bg-[var(--surface)] p-6 shadow-[0_30px_65px_rgba(75,50,20,0.16)] sm:p-8">
-            <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
-              <p className="lab-label">FRESH FROM THE LAB</p>
-              <span className="stamp-mark">click</span>
-            </div>
-            <div className="grid gap-6 py-7 sm:grid-cols-[7.5rem_1fr] sm:items-center">
-              <div className="rounded-md border border-[var(--accent-strong)] bg-white/60 p-4 text-center">
-                <p className="text-[0.72rem] font-extrabold tracking-[0.18em] text-[var(--accent-strong)]">
-                  CLICK NO.
-                </p>
-                <p className="mt-1 text-5xl font-black text-[var(--accent-strong)]">
-                  008
-                </p>
-              </div>
-              <div>
-                <h2 className="text-3xl font-black tracking-[-0.04em] sm:text-4xl">
-                  Take Your Seat
-                </h2>
-                <p className="mt-3 text-lg leading-7 text-[var(--muted)]">
-                  Wedding tables or classroom desks. Make room for everyone, then put their name on it.
-                </p>
-              </div>
-            </div>
-            <ProductPreview slug="take-your-seat" />
-            <div className="grid gap-5 border-t border-[var(--border)] pt-5 sm:grid-cols-[1fr_auto] sm:items-end">
-              <div>
-                <p className="lab-label">FREE · NO SIGN-UP</p>
-                <p className="mt-3 max-w-md font-mono text-sm leading-6">
-                  Arrange your room, add your people, and give everyone a seat.
-                  Save your project or print the finished chart.
-                </p>
-              </div>
-              <Link
-                href="/clicks/take-your-seat"
-                className="lab-button lab-button-primary"
-              >
-                Take your seat
-              </Link>
-            </div>
-          </article>
-          <div className="sticky-note absolute -right-2 -top-7 z-20 rotate-3">
-            new click!
-            <br />
-            no peeking!
+        <div className={styles.scene}>
+          <div className={styles.scenePaper}>
+            <div className={styles.sceneLabel}><span>THE LITTLE WORKSHOP</span><span>DESK NO. 01</span></div>
+            <WorkshopArt kind="desk" />
+            <Image src="/images/click/click-sleeping-labcoat.webp" alt="Click, our sleepy lab assistant, resting on the workbench" width={360} height={240} priority className={styles.mascot} />
+            <div className={styles.sceneNote}>Quality control is currently napping.</div>
           </div>
-          <div className="click-supervisor">
-            <Image
-              src="/images/click/click-sleeping-labcoat.webp"
-              alt="Click sleeping under a tiny lab coat"
-              width={360}
-              height={240}
-              priority
-            />
-          </div>
-          <p className="font-handwritten ml-auto -mt-3 max-w-xs rotate-1 text-xl text-[var(--accent-strong)]">
-            supervised by one sleepy lab assistant.
-          </p>
+          <span className={styles.paperTab} aria-hidden="true">things in the making</span>
         </div>
       </section>
 
-      <section
-        id="what-is-a-click"
-        className="mx-auto grid max-w-6xl scroll-mt-28 gap-6 px-6 pb-20 md:grid-cols-[0.95fr_1.05fr]"
-      >
-        <article className="lab-card p-7 sm:p-9">
-          <p className="click-definition-label lab-label">WHAT IS A CLICK?</p>
-          <h2 className="click-definition-title mt-4 font-black tracking-[-0.045em]">
-            One useful little thing.
-          </h2>
-          <p className="mt-4 max-w-xl text-lg leading-8 text-[var(--muted)]">
-            “Click” is our name for a tiny, focused web product. It might solve
-            a small problem, make a thoughtful gift, or improve one mildly
-            ridiculous moment. Each Click is quick to understand and made to do
-            one job well.
-          </p>
-          <Link
-            href="/clicks"
-            className="mt-6 inline-flex font-bold text-[var(--accent-strong)] hover:underline"
-          >
-            See all the Clicks →
-          </Link>
-        </article>
-
-        <article className="next-card relative overflow-hidden rounded-[1.4rem] border border-[#e3c783] p-7 sm:p-9">
-          <p className="lab-label">NEW GIFT CLICK</p>
-          <h2 className="click-definition-title mt-4 font-black tracking-[-0.045em]">
-            Custom Word Search Gift
-          </h2>
-          <p className="mt-4 max-w-lg leading-7 text-[var(--muted)]">
-            Hide names, memories, favorite things, and private jokes in a
-            personalized printable puzzle.
-          </p>
-          <Link
-            href="/clicks/custom-word-search"
-            className="lab-button lab-button-primary mt-6"
-          >
-            Make a word search for $3
-          </Link>
-          <ProductPreview slug="custom-word-search" />
-        </article>
+      <section className={styles.fresh} aria-labelledby="fresh-title">
+        <div className={styles.freshCopy}>
+          <div className={styles.freshTop}><span className="lab-label">FRESH OFF THE WORKBENCH</span><span className={styles.number}>CLICK 009</span></div>
+          <h2 id="fresh-title">Coming Eventually</h2>
+          <p>Still waiting for a present to arrive? Give them a little something to open in the meantime.</p>
+          <Link className="lab-button lab-button-primary" href="/clicks/coming-eventually">Make a free gift IOU</Link>
+        </div>
+        <div className={styles.freshArt}><ProductPreview slug="coming-eventually" /></div>
       </section>
 
-      <section className="border-t border-dashed border-[var(--border)]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-handwritten text-2xl text-[var(--accent-strong)]">
-            No dashboards. No twelve-step onboarding. Just a nice little click.
-          </p>
-          <Link href="/about" className="font-bold">
-            Meet the Lab →
-          </Link>
+      <section id="workshop-shelves" className={styles.shelves} aria-labelledby="shelves-title">
+        <div className={styles.sectionHeading}>
+          <div><p className="lab-label">HAVE A LITTLE LOOK AROUND</p><h2 id="shelves-title">Find your little Click.</h2></div>
+          <Link href="/clicks" className={styles.sectionLink}>See the whole collection →</Link>
+        </div>
+        <div className={styles.shelfGrid}>
+          {liveShelves.map(shelf => {
+            const design = workshopShelfDesign(shelf);
+            return (
+              <article key={shelf.id} className={`${styles.shelf} ${styles[design.art]}`}>
+                <div className={styles.shelfTop}>
+                  <div><p className={styles.shelfLabel}>{shelf.motif}</p><h3>{design.heading}</h3><p>{design.note}</p></div>
+                  <WorkshopArt kind={design.art} />
+                </div>
+                <ul className={styles.productList}>
+                  {shelf.items.map(click => (
+                    <li key={click.slug}><Link href={`/clicks/${click.slug}`} className={styles.productLink}>
+                      <span className={styles.productNo}>{String(click.number).padStart(3,"0")}</span>
+                      <span className={styles.productName}>{click.name}</span>
+                      <span className={styles.price}>{click.priceLabel}</span>
+                      <span aria-hidden="true" className={styles.arrow}>↗</span>
+                    </Link></li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
         </div>
       </section>
-    </>
+
+      <section className={styles.giftSection} aria-labelledby="gift-title">
+        <div className={styles.sectionHeading}>
+          <div><p className="lab-label">MADE ESPECIALLY FOR SOMEONE</p><h2 id="gift-title">A gift with their name on it.</h2></div>
+          <p>Make it personal, preview it free, print it at home.</p>
+        </div>
+        <div className={styles.giftGrid}>
+          {liveShelves.flatMap(shelf => shelf.items).filter(click => click.slug === "custom-crossword" || click.slug === "custom-word-search").map(click => (
+            <article key={click.slug} className={styles.giftProduct}>
+              <ProductPreview slug={click.slug} />
+              <div className={styles.giftCopy}>
+                <h3>{click.name}</h3><p>{click.shortDescription}</p>
+                <Link href={`/clicks/${click.slug}`} className="lab-button lab-button-primary">{click.actionLabel} · {click.priceLabel}</Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.notes} aria-labelledby="notes-title">
+        <div className={styles.notePaper}>
+          <p className="lab-label">A PAGE FROM CLICK&apos;S NOTEBOOK</p>
+          <h2 id="notes-title">A little note from the Lab.</h2>
+          <p>We&apos;ve rearranged the shelves so our little inventions are easier to find. The next one is still on the workbench.</p>
+          <p className={styles.signoff}>Made with curiosity (and a few naps).</p>
+          <Link href="/about" className={styles.sectionLink}>Meet the Lab →</Link>
+        </div>
+        <div className={styles.noteMascot}>
+          <Image src="/images/click/click-writing.webp" alt="Click at work" width={260} height={200} />
+          <span>Official lab notes. Mostly.</span>
+        </div>
+      </section>
+    </div>
   );
 }
