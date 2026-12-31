@@ -2,7 +2,7 @@ export type Click = {
   slug: string;
   number: number;
   name: string;
-  category: "gift" | "workday" | "planning";
+  category?: "gift" | "workday" | "planning";
   actionLabel: string;
   shortDescription: string;
   status: "coming-soon" | "live" | "retired";
@@ -136,7 +136,6 @@ export const clicks: Click[] = [
   },
   {
     slug: "coming-eventually",
-    category: "gift",
     number: 9,
     name: "Coming Eventually",
     actionLabel: "Make a gift certificate",
